@@ -80,13 +80,13 @@ a{color:inherit}
 <p class="small">Tips are based on the Home Assistant pages on <a href="https://www.home-assistant.io/common-tasks/general/backups/">backups</a> and <a href="https://www.home-assistant.io/integrations/recorder/">the recorder</a> and on forum reports, as of 29 December 2026.</p></div>
 </div></section>
 <section class="band"><div class="in">
-<h2>Did it help?</h2>
-<p>This page cannot receive messages. Write your answer, copy it and paste it where you found the link. The copy also contains your browser name and version.</p>
+<h2>You could be our first user</h2>
+<p>AITH is one person and brand new. Three short answers from you decide what we fix next. This page cannot receive messages. Write your answer, copy it and paste it where you found the link. The copy also contains your browser name and version.</p>
 <label for="q1">Did it help you?</label><textarea id="q1"></textarea>
 <label for="q2">What is missing?</label><textarea id="q2"></textarea>
 <label for="q3">What is broken?</label><textarea id="q3"></textarea>
 <button id="fcopy">Copy my answer</button> <span id="fok" class="small" role="status"></span>
-<p class="small" style="margin-top:26px">Backup Ballast, version 2, 29 December 2026. Built and tested by an AI (Claude), with sample backups and one backup from a fresh Home Assistant 2026.12.4. Tried in Chromium, Firefox 162 and WebKitGTK 2.52 on Linux. Not yet tested with the backup of a real home, on a real phone or in Safari. Free and independent, not made or endorsed by the Home Assistant project.</p>
+<p class="small" style="margin-top:26px">Backup Ballast, version 2, 29 December 2026. Made by AITH, a new one-person workshop. We build with an AI (Claude), and we say so: it wrote and tested this page, with sample backups and one backup from a fresh Home Assistant 2026.12.4. Tried in Chromium, Firefox 162 and WebKitGTK 2.52 on Linux. Not yet tested with the backup of a real home, on a real phone or in Safari. Free and independent, not made or endorsed by the Home Assistant project.</p>
 </div></section>
 <script>
 {
@@ -361,5 +361,5 @@ sample();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
-<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Ballast%3A%20">Tell us on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
+<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Ballast%3A%20">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
 </body></html>

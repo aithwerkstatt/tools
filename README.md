@@ -1,4 +1,6 @@
-# Small tools for one annoying problem each
+# AITH: small tools for one annoying problem each
+
+AITH is a new one-person workshop. If something here helped you or annoyed you, we would love to hear it.
 
 - **Backup Ballast**: see what makes your Home Assistant backup so big. The file is read in your browser and never uploaded.
 - **Thumb Recall**: get forgotten controller buttons back after a long break from a game.
