@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumb Recall</title>
+<link rel="canonical" href="https://aithwerkstatt.github.io/tools/thumb-recall/">
+<meta name="description" content="Get forgotten controller buttons back into your thumbs after a long break from a game.">
+<meta name="claude:search" content="A trainer for players who come back to a game and have forgotten its controller buttons. You paste or type the controls of your own game, then an action is named and you press the button on a drawn gamepad, by tapping or with a real controller. Teal stage with a large cream gamepad, German and English. Other names: controller button quiz, controls refresher, gamepad flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1f1e);--ink:light-dark(#14211f,#eef4f1);--soft:light-dark(#4b5c59,#b3c4c0);--line:light-dark(#c9d3d0,#38504d);--field:light-dark(#ffffff,#162b29);--stage:#0f625d;--pad:#f4efe2;--key:#1d2b2a;--hot:#ff7a5c;--ok:#0b7f4f;--bad:#c22a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:720px;margin:auto;padding:0 16px}
+#stage{background:var(--stage);color:#fff;padding:14px 0 28px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:22px;line-height:1.1;margin:0}
+h2{font-size:26px;line-height:1.15;margin:0 0 8px}
+button,select,input,textarea{font:inherit;border-radius:10px}
+button{min-height:44px;padding:8px 14px;border:0;cursor:pointer;font-weight:650}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.bar label{font-size:14px}
+select,input[type=text],textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:16px}
+#ask{text-align:center;margin:14px 0 10px;min-height:116px}
+#ask small{display:block;font-size:15px}
+#act{display:block;font-size:clamp(28px,8vw,44px);line-height:1.08;font-weight:800;margin:4px 0;overflow-wrap:anywhere}
+#msg{min-height:24px;font-size:16px;font-weight:650}
+#prog{height:8px;border-radius:9px;background:#0a4844;overflow:hidden;margin:12px 0 0}
+#prog i{display:block;height:100%;width:0;background:var(--hot)}
+#pad{background:var(--pad);border-radius:44px 44px 90px 90px;padding:14px 12px 20px;max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr) repeat(3,minmax(0,1fr));gap:4px;box-shadow:0 10px 0 #0a4844}
+#pad button{position:relative;padding:0;min-height:46px;background:var(--key);color:#fff;font-size:17px;font-weight:750;border-radius:12px;touch-action:manipulation}
+#pad .face{border-radius:50%;aspect-ratio:1;justify-self:center;width:min(100%,60px)}
+#pad .stk{border-radius:50%;aspect-ratio:1;justify-self:center;width:min(100%,64px);box-shadow:inset 0 0 0 5px #465654}
+#pad .mid{font-size:13px;border-radius:20px}
+#pad button.ok{background:var(--ok);outline:4px solid #fff;outline-offset:-4px}
+#pad button.bad{background:var(--bad)}
+#pad button.part{background:#7a4a10}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.acts button,header button{background:#0a4844;color:#fff}
+.main{background:var(--hot)!important;color:#2a0d05!important}
+section{padding:34px 0}
+section+section{border-top:1px solid var(--line)}
+p{margin:0 0 12px;max-width:66ch}
+.soft{color:var(--soft);font-size:15px}
+textarea{min-height:140px;resize:vertical}
+.go{background:var(--stage);color:#fff}
+.plain{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) auto 44px;gap:8px;align-items:center;margin-bottom:10px}
+.row label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--stage)}
+.row .x{padding:0}
+#note{font-weight:600;white-space:pre-line}
+#weak{list-style:none;padding:0;margin:0 auto;max-width:520px;text-align:start}
+#weak li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #3a827d}
+#intro{margin:12px 0 0}#intro button{background:none;color:#fff;text-decoration:underline;padding:12px 4px;margin:-12px 0;min-height:0;line-height:1.4}#padinfo{text-align:center;margin:22px auto 0;font-size:15px}#padinfo:empty{display:none}
+#check ul{list-style:none;padding:0;margin:0 0 12px}#check li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#check li small{display:block;color:var(--soft);font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+@media(max-width:560px){#pad{margin-inline:-8px;padding-inline:6px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px solid var(--line)}.row>input{grid-column:1/3}.row .x{grid-column:3;grid-row:1;width:100%}}
+@media(prefers-reduced-motion:no-preference){#prog i{transition:width .25s}}
+</style>
+</head>
+<body>
+<div id="stage"><div class="in">
+<header><h1>Thumb Recall</h1><button id="lang" type="button">Deutsch</button></header>
+<p id="intro"><span data-t="intro"></span> <button id="toown" type="button" data-t="toown"></button></p>
+<div class="bar">
+<label><span data-t="game">Game</span><select id="game"></select></label>
+<label><span data-t="pad">Controller</span><select id="layout"><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
+</div>
+<div id="prog"><i></i></div>
+<div id="ask" aria-live="polite"><small id="q"></small><span id="act"></span><div id="msg"></div></div>
+<ul id="weak" hidden></ul>
+<div id="pad"></div>
+<p id="padinfo" role="status"></p>
+<div class="acts">
+<button id="show" type="button" data-t="show">I don't know</button>
+<button id="look" type="button"></button>
+<button id="shaky" type="button" class="main" hidden data-t="shaky">Only the shaky ones</button>
+<button id="again" type="button" data-t="again">Start over</button>
+</div>
+</div></div>
+<main class="in">
+<section>
+<h2 data-t="h_paste">Bring your own game</h2>
+<p data-t="p_paste"></p>
+<label><span data-t="name">Name of the game</span><input type="text" id="gname" maxlength="60" autocomplete="off"></label>
+<div style="height:10px"></div>
+<label><span data-t="forpad"></span><select id="forpad"><option value="" data-t="auto"></option><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
+<div style="height:10px"></div>
+<label><span data-t="list">Controls, one per line</span><textarea id="paste" spellcheck="false"></textarea></label>
+<div class="btns"><button id="take" type="button" class="go" data-t="take">Read list</button><button id="more" type="button" class="plain" hidden></button></div>
+<p id="note" role="status"></p>
+<div id="check" hidden><p data-t="chk"></p><ul></ul><div class="btns"><button id="train" type="button" class="go" data-t="train"></button></div></div>
+</section>
+<section>
+<h2 data-t="h_edit">Check and change the buttons</h2>
+<p class="soft" data-t="p_edit"></p>
+<div id="rows"></div>
+<div class="btns"><button id="add" type="button" class="go" data-t="add">Add an action</button><button id="copy" type="button" class="plain" data-t="copy">Copy list to share</button><button id="del" type="button" class="plain" data-t="del">Delete this game</button><button id="undo" type="button" class="plain" hidden data-t="undo">Undo delete</button></div>
+<p id="note2" role="status"></p>
+</section>
+<section>
+<h2 data-t="h_how">Good to know</h2>
+<p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p><p class="soft" data-t="p4"></p>
+</section>
+<section>
+<h2 data-t="h_fb">Tell us what to fix</h2>
+<p data-t="p_fb"></p>
+<label><span data-t="f1">Did it help you?</span><input type="text" id="fb1" maxlength="300" autocomplete="off"></label>
+<div style="height:10px"></div>
+<label><span data-t="f2">What is missing?</span><input type="text" id="fb2" maxlength="300" autocomplete="off"></label>
+<div style="height:10px"></div>
+<label><span data-t="f3">What is broken?</span><input type="text" id="fb3" maxlength="300" autocomplete="off"></label>
+<div class="btns"><button id="fbcopy" type="button" class="go" data-t="fbcopy">Copy my feedback</button></div>
+<p id="note3" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const T={
+de:{game:'Spiel',pad:'Controller',show:'Weiß ich nicht',shaky:'Nur die wackligen',again:'Von vorn',lookOn:'Spickzettel',lookOff:'Weiter üben',
+h_paste:'Dein eigenes Spiel',p_paste:'Schreib je Zeile eine Aktion, zum Beispiel „Ausweichen = B“. Einfache kopierte Listen und Tabellen mit Überschrift gehen auch. Was unklar ist, bleibt im Feld stehen.',intro:'Lange nicht gespielt und die Tasten vergessen? Hol sie dir hier zurück. Unten läuft ein Beispiel.',toown:'Mein Spiel eintragen',forpad:'Für welchen Controller ist die Liste?',auto:'Bitte wählen',choose:'Wähl zuerst, für welchen Controller die Liste ist. A und X liegen je nach Hersteller woanders.',more1:n=>'Zu „'+n+'“ dazunehmen',chk:'Stimmt das? Fett steht, was gelesen wurde, darunter die Zeile aus deiner Liste.',train:'Passt, jetzt üben',blocked:'Diese Seite darf hier keinen Controller lesen. Tippe auf die Tasten.',startbtn:'Weiter mit Start auf dem Controller.',name:'Name des Spiels',list:'Steuerung, eine Aktion je Zeile',take:'Liste lesen',
+h_edit:'Tasten prüfen und ändern',p_edit:'Das zweite Feld ist für Aktionen mit zwei Tasten gleichzeitig. „Halten“ ist nur ein Hinweis, die Dauer wird nicht geprüft. Wechselst du oben den Controller, bleibt der Platz der Taste gleich, nicht der Buchstabe.',add:'Aktion dazu',copy:'Liste kopieren und teilen',del:'Dieses Spiel löschen',undo:'Löschen rückgängig',
+h_how:'Gut zu wissen',p1:'Eine Aktion sitzt, wenn du sie zweimal hintereinander ohne Fehler triffst. Was du verwechselst, kommt bald wieder. Lädst du die Seite neu, beginnt die Runde von vorn.',p2:'Du kannst auf die gezeichneten Tasten tippen oder einen echten Controller anschließen und dort eine Taste drücken. Laufen und Kamera mit den Sticks werden nicht abgefragt.',p3:'Alles bleibt in diesem Browser. Die Seite schickt deine Listen nirgendwohin und braucht kein Konto. Löschst du die Browserdaten, ist auch deine Liste weg: Kopier sie dir vorher.',p4:'Gebaut von einer KI. Mit einem nachgeahmten Controller geprüft, noch nicht mit echten Geräten. Die Beispielsteuerung ist ausgedacht. Für Tastatur und Maus gibt es andere freie Übungsseiten. Keine Verbindung zu den Herstellern der Controller.',
+q:'Welche Taste?',q2:'Welche zwei Tasten?',hold:'halten',ok:'Richtig',no:(a,b)=>a+' liegt auf '+b+'. Drück sie jetzt.',done:'Sitzt!',doneMsg:n=>n+' Aktionen aufgefrischt.',clean:'Kein einziger Fehler.',weak:'Das war wacklig:',miss:n=>n+(n===1?' Fehler':' Fehler'),
+look:'Tipp auf eine Taste',lookMsg:'Hier siehst du, was sie macht.',free:'Nicht belegt',empty:'Noch keine Aktionen',emptyMsg:'Trag unten welche ein.',none:'—',newAct:'Neue Aktion',noName:'Mein Spiel',
+got:n=>n+(n===1?' Aktion übernommen.':' Aktionen übernommen.'),stick:a=>'Weggelassen, weil es ein Stick oder das ganze Steuerkreuz ist: '+a+'. Ist das Eindrücken gemeint, schreib L3 oder R3.',bad:n=>(n===1?'Eine Stelle war':n+' Stellen waren')+' unklar und steht noch im Feld. Ändere sie zum Beispiel in „Springen = A“ und nimm sie dazu, oder lösch sie. Doppelt tippen, Reihenfolgen und „während“ kann die Seite nicht abfragen.',nothing:'Ich habe keine eindeutigen Tasten gefunden. Schreib je Zeile zum Beispiel: Springen = A',max:'Mehr als 60 Aktionen gehen nicht. Der Rest steht noch im Feld.',copied:'Kopiert. Wer den Text oben einfügt, hat deine Liste.',nocopy:'Kopieren ging nicht. Markier den Text im Feld oben.',odd:'Dein Controller meldet eine ungewöhnliche Belegung. Tippe lieber auf die Tasten.',pads:'Controller erkannt.',rm:'Entfernen',b1:'Taste',b2:'Zweite Taste',act:'Aktion',more:n=>' und '+n+' weitere',
+h_fb:'Sag uns, was besser werden soll',p_fb:'Drei kurze Antworten reichen. Die Seite schickt nichts ab: Kopier den Text und füg ihn dort ein, wo du von Thumb Recall gelesen hast. Was mehreren fehlt, kommt zuerst dran.',f1:'Hat es dir geholfen?',f2:'Was fehlt?',f3:'Was ist kaputt?',fbcopy:'Rückmeldung kopieren',fbempty:'Schreib erst in mindestens ein Feld etwas.',fbok:'Kopiert. Jetzt dort einfügen, wo du davon gelesen hast.',fbno:'Kopieren ging nicht. Markier diesen Text:',
+sample:'Beispiel (ausgedacht)',S:['Springen','Ausweichen','Leichter Angriff','Schwerer Angriff','Blocken','Gegner anvisieren','Heilen','Karte öffnen','Spezialangriff']},
+en:{game:'Game',pad:'Controller',show:"I don't know",shaky:'Only the shaky ones',again:'Start over',lookOn:'Cheat sheet',lookOff:'Keep training',
+h_paste:'Bring your own game',p_paste:'Write one action per line, for example “Dodge = B”. Simple copied lists and tables with a title row work too. Anything unclear stays in the box.',intro:'Been away and forgot the buttons? Get them back here. Below is a sample to try.',toown:'Add my own game',forpad:'Which controller is this list for?',auto:'Please choose',choose:'First choose which controller this list is for. A and X sit in different places depending on the maker.',more1:n=>'Add to “'+n+'”',chk:'Is this right? Each entry shows what was read, with the line from your list below it.',train:'Looks right, train now',blocked:'This page may not read controllers here. Tap the buttons instead.',startbtn:'Press Start on the controller to go on.',name:'Name of the game',list:'Controls, one action per line',take:'Read list',
+h_edit:'Check and change the buttons',p_edit:'The second field is for actions that need two buttons at once. “Hold” is only a reminder, the length is not checked. If you switch the controller above, the position of a button stays the same, not its letter.',add:'Add an action',copy:'Copy list to share',del:'Delete this game',undo:'Undo delete',
+h_how:'Good to know',p1:'An action is done when you hit it twice in a row without a mistake. Whatever you mix up comes back soon. Reloading the page starts the round over.',p2:'Tap the drawn buttons, or connect a real controller and press one of its buttons. Moving and looking with the sticks is not asked.',p3:'Everything stays in this browser. The page sends your lists nowhere and needs no account. Clearing your browser data also clears your list, so copy it first.',p4:'Built by an AI. Checked with a simulated controller, not yet with real hardware. The sample controls are made up. For keyboard and mouse there are other free practice pages. Not connected to any controller maker.',
+q:'Which button?',q2:'Which two buttons?',hold:'hold',ok:'Right',no:(a,b)=>a+' is on '+b+'. Press it now.',done:'Got it back!',doneMsg:n=>n+' actions refreshed.',clean:'Not a single mistake.',weak:'These were shaky:',miss:n=>n+(n===1?' mistake':' mistakes'),
+look:'Tap a button',lookMsg:'You will see what it does.',free:'Not used',empty:'No actions yet',emptyMsg:'Add some below.',none:'—',newAct:'New action',noName:'My game',
+got:n=>n+(n===1?' action added.':' actions added.'),stick:a=>'Left out because it is a stick or the whole D-pad: '+a+'. If you press the stick in, write L3 or R3.',bad:n=>(n===1?'One part was':n+' parts were')+' unclear and still in the box. Change it to something like “Jump = A” and add it, or delete it. Double taps, sequences and “while” can not be trained here.',nothing:'No clear buttons found. Write one per line, for example: Jump = A',max:'60 actions is the limit. The rest is still in the box.',copied:'Copied. Anyone who pastes this text above has your list.',nocopy:'Copying failed. Select the text in the box above.',odd:'Your controller reports an unusual layout. Tapping the buttons is safer.',pads:'Controller found.',rm:'Remove',b1:'Button',b2:'Second button',act:'Action',more:n=>' and '+n+' more',
+h_fb:'Tell us what to fix',p_fb:'Three short answers are enough. The page sends nothing: copy the text and paste it where you read about Thumb Recall. What several people miss comes first.',f1:'Did it help you?',f2:'What is missing?',f3:'What is broken?',fbcopy:'Copy my feedback',fbempty:'Please write something in at least one field first.',fbok:'Copied. Now paste it where you read about this page.',fbno:'Copying failed. Select this text:',
+sample:'Sample (made up)',S:['Jump','Dodge','Light attack','Heavy attack','Block','Lock on','Heal','Open map','Special attack']}};
+const KEYS=['south','east','west','north','l1','r1','l2','r2','select','start','l3','r3','up','down','left','right']; // order = standard gamepad
+const LNAME={xbox:'Xbox',ps:'PlayStation',switch:'Switch'};
+const arrows={up:'▲',down:'▼',left:'◀',right:'▶'};
+const NAMES={
+xbox:{south:'A',east:'B',west:'X',north:'Y',l1:'LB',r1:'RB',l2:'LT',r2:'RT',l3:'L3',r3:'R3',select:'View',start:'Menu'},
+ps:{south:'✕',east:'○',west:'□',north:'△',l1:'L1',r1:'R1',l2:'L2',r2:'R2',l3:'L3',r3:'R3',select:'Create',start:'Options'},
+switch:{south:'B',east:'A',west:'Y',north:'X',l1:'L',r1:'R',l2:'ZL',r2:'ZR',l3:'L3',r3:'R3',select:'−',start:'+'}};
+const WORDS={ps:{south:['Cross','Kreuz'],east:['Circle','Kreis'],west:['Square','Quadrat'],north:['Triangle','Dreieck']}};
+const DIR={up:['D-pad up','Steuerkreuz oben'],down:['D-pad down','Steuerkreuz unten'],left:['D-pad left','Steuerkreuz links'],right:['D-pad right','Steuerkreuz rechts']};
+
+/* ---------- reading pasted controls ---------- */
+const COMMON={cross:'south',kreuz:'south','✕':'south','×':'south','✖':'south',circle:'east',kreis:'east','○':'east','◯':'east',square:'west',quadrat:'west',viereck:'west','□':'west',triangle:'north',dreieck:'north','△':'north',
+l1:'l1',lb:'l1',r1:'r1',rb:'r1',l2:'l2',lt:'l2',zl:'l2',r2:'r2',rt:'r2',zr:'r2',l3:'l3',r3:'r3',lsb:'l3',rsb:'r3','left trigger':'l2','right trigger':'r2','left bumper':'l1','right bumper':'r1',
+'linker trigger':'l2','rechter trigger':'r2','linker bumper':'l1','rechter bumper':'r1','linke schultertaste':'l1','rechte schultertaste':'r1',
+options:'start',menu:'start',start:'start',plus:'start',share:'select',create:'select',view:'select',back:'select',select:'select',minus:'select'};
+// these words are buttons, but just as often the name of an action
+const WEAK=/^(options|menu|start|plus|share|create|view|back|select|minus)$/i;
+const LET={xbox:{a:'south',b:'east',x:'west',y:'north'},ps:{x:'south'},switch:{b:'south',a:'east',y:'west',x:'north',l:'l1',r:'r1','+':'start','−':'select'}};
+const HOLD=/\b(hold|held|holding|halten|gehalten|gedrückt)(?!\p{L})/iu;
+// more than "press this": twice, sequences, conditions. Never guessed, always reported
+const DOUBT=/\b(double|twice|triple|repeat(edly)?|mash|rapidly|while|when|after|during|then|doppelt?|zweimal|dreimal|mehrmals|mehrfach|wiederholt|während|wenn|nach|dann|not|nicht|times|mal)(?!\p{L})|\b[23] ?x\b|\bx ?[23]\b|→|>/iu;
+const PRESS=/^(press|pressed|click|clicked|klick|klicken|drücken|gedrückt|push|push in|press in|eindrücken|reindrücken)$/i;
+const PLAT={ps:/^(sony )?(play ?station|ps|dual ?sense|dual ?shock)( ?[1-5])?( ?\/ ?(ps ?)?[45])?( (buttons?|controls?|controller|tasten?))?$/i,xbox:/^(microsoft )?xbox( ?(360|one|series( x.?s?)?))?( ?\/ ?(xbox|pc))?( (buttons?|controls?|controller|tasten?))?$/i,switch:/^(nintendo )?(switch|nintendo)( ?2| pro)?( (buttons?|controls?|controller|tasten?))?$/i};
+function token(t,lay){
+ t=t.trim();
+ if(COMMON[t])return COMMON[t];
+ if(LET[lay][t])return LET[lay][t];
+ const press=/(^|\s)(press|click|klick|klicken|drücken|push)(\s|$)/.test(t);
+ const s=t.replace(/[- ](taste|button|knopf)$/,'').replace(/(^|\s)(press|click|klick|klicken|drücken|push|tap|tippen|button|taste|key|the|die|den|in|on)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+ let m;
+ if(m=s.match(/^(left|right|linke[rn]?|rechte[rn]?|l|r)[ -]?(analog |thumb ?)?stick$/)||s.match(/^([lr])s$/))return press?(/^l/.test(m[1])?'l3':'r3'):'STICK';
+ if(m=s.match(/^(?:d-?pad|directional pad|steuerkreuz|digi-?kreuz)[ -]?(up|down|left|right|oben|hoch|unten|links|rechts)?$/)||s.match(/^(up|down|left|right) (?:on )?(?:d-?pad)$/))
+  return m[1]?{up:'up',oben:'up',hoch:'up',down:'down',unten:'down',left:'left',links:'left',right:'right',rechts:'right'}[m[1]]:'STICK';
+ return COMMON[s]||LET[lay][s]||null;
+}
+// one way to press something: {b,h,x} · {skip} for sticks · null when unsure
+function button(str,lay){
+ let s=String(str).toLowerCase().trim(),x='';
+ let h=HOLD.test(s);
+ if(!s||s.length>80||DOUBT.test(s))return null;
+ const same=[];let odd=false;
+ s=s.replace(/\(([^)]*)\)/g,(_,p)=>{p=p.trim();
+  if(!p||/^(hold|held|halten|gehalten|gedrückt|gedrückt halten|button|taste|tap|tippen)$/.test(p))return' ';
+  if(HOLD.test(p))odd=true;
+  if(PRESS.test(p))return' press ';
+  if(Object.keys(LET).some(l=>token(p,l)))same.push(p);else x=p;return' '});
+ if(odd)return null;
+ s=s.replace(/\b(press and hold|hold down|gedrückt halten)(?!\p{L})/gu,' ').replace(new RegExp(HOLD.source,'giu'),' ').replace(/[.;,]+$/,'').replace(/\s+/g,' ').trim();
+ if(!s)return null;
+ const ks=LET[lay][s]?[s]:s.split(/\s*(?:\+|&|\s(?:and|und)\s)\s*/);
+ ks.forEach((k,i)=>ks[i]=token(k,lay));
+ if(ks.some(k=>!k))return null;
+ // "X (A)" only counts when both name the same place
+ if(same.some(p=>ks.length>1||token(p,lay)!==ks[0]))return null;
+ if(ks.includes('STICK'))return{skip:1};
+ if(ks.length>2||new Set(ks).size!==ks.length)return null;
+ return{b:ks,h,x};
+}
+const any=s=>Object.keys(LET).some(l=>button(s,l));
+const alts=s=>String(s).split(/\s*\/\s*|\s+(?:or|oder)\s+/).filter(Boolean);
+// "Circle / B" is fine when both are the same place on this controller, "X / A" is not
+function pick(str,lay){
+ const rs=alts(str).map(a=>button(a,lay));
+ if(!rs.length||rs.some(r=>!r))return null;
+ if(rs.every(r=>r.skip))return rs[0];
+ return rs.every(r=>!r.skip&&r.b.join()===rs[0].b.join()&&r.h===rs[0].h)?rs[0]:null;
+}
+function cut(line){
+ if(/[|\t]/.test(line))return{tab:1,c:line.replace(/^ *\||\| *$/g,'').split(/[|\t]/).map(c=>c.trim())};
+ // the last separator wins, so "Combat: Dodge: B" keeps its whole name
+ const m=line.match(/^(.+)(?:=>|->|→|=)\s*(.+)$/)||line.match(/^(.+):\s*(.+)$/)||line.match(/^(.+)\s+[–—-]\s+(.+)$/);
+ if(m)return{c:[m[1].trim(),m[2].trim()]};
+ if(/\s{2,}/.test(line))return{tab:1,c:line.split(/\s{2,}/)};
+ return null;
+}
+const headKind=c=>{for(const l in PLAT)if(PLAT[l].test(c))return l;
+ return/^(gamepad|controller|joypad|pad)( (controls?|buttons?))?$/i.test(c)?'pad':/^(pc|windows|mac|kb|kbm|keys?|(keyboard|tastatur|mouse|maus)\b.*)$/i.test(c)?'kbd':/^((default|standard) ?)?(buttons?|tasten?|input|binding|eingabe)$/i.test(c)?'btn':/^(actions?|aktion(en)?|moves?|movement|commands?|befehl|functions?|funktion|controls?|ability|fähigkeit|effect|description|beschreibung)$/i.test(c)?'act':''};
+// which machines a line talks about
+const SAYS={ps:/\b(play ?station|ps ?[1-5]|dual ?(sense|shock))\b/i,xbox:/\bxbox\b/i,switch:/\bnintendo\b|\bswitch[- ](controls?|version|steuerung|edition|buttons?|controller|layout|tasten)\b/i,pc:/\b(pc|keyboard|tastatur|mouse|maus|kbm|key ?bind(ing)?s?|hot ?keys?|shortcuts?|tastenkürzel|tastenbelegung)\b/i};
+const says=z=>Object.keys(SAYS).filter(l=>SAYS[l].test(z)||(PLAT[l]&&PLAT[l].test(z.trim())));
+function header(p){
+ const k=p.c.map(headKind),un=k.map((x,i)=>x?-1:i).filter(i=>i>=0);
+ let act=k.indexOf('act');
+ if(act<0&&un.length===1&&un[0]===0&&p.tab&&p.c.length>2)act=0;
+ if(act<0||!k.some(x=>x&&x!=='act'))return null;
+ if(!p.tab&&!k.includes('btn')&&!k.includes('kbd'))return null;
+ return{act,k,n:p.c.length};
+}
+// reads only what is certain for this one controller, the rest comes back in "bad"
+function parse(text,lay){
+ text=String(text).replace(/\r/g,'');
+ const items=[],bad=[],stick=[];let over=false,name='',shared=false;
+ let rest='';if(text.length>50000){const p=text.lastIndexOf('\n',50000);rest=text.slice(p>0?p:50000);text=text.slice(0,p>0?p:50000)}
+ const add=(a,r,raw,miss)=>{
+  a=a.replace(/[*_`#]+/g,'').replace(/^\s*[-•·]\s+/,'').replace(/\s+/g,' ').trim();
+  if(!a)return miss();
+  if(!shared){
+   // a button inside the name means two things were on this line
+   const w=a.split(/[:=–—,;/.|]|\s-\s/);
+   if(w.length>1&&w.some((s,i)=>{const q=s.trim().split(' ');return[s,...i?[1,2,3].map(n=>q.slice(0,n).join(' ')):[]].some(z=>z&&any(z)&&!WEAK.test(z.trim()))}))return miss();
+   if(DOUBT.test((a.match(/\([^)]*\)/g)||[]).join(' ')))return miss();
+  }
+  if(r.skip)return stick.push(a);
+  if(r.x)a+=' ('+r.x+')';
+  if(a.length>60||!shared&&(!/[\p{L}\p{N}]/u.test(a)||/^(none|n\/?a|unused|nothing|keine|nichts|leer|unbelegt|nicht belegt)$/i.test(a)||a.match(DOUBT)?.[0]===a))return miss();
+  const twin=items.filter(i=>i.a.toLowerCase()===a.toLowerCase());
+  if(twin.some(i=>i.b.join()===r.b.join()&&i.h===r.h))return;
+  if(twin.some(i=>i.b.join()!==r.b.join()))return miss();
+  if(items.length>=60){over=true;return miss()}
+  items.push({a,b:r.b,h:!!r.h,raw});
+ };
+ const recs=[];
+ for(const raw0 of text.split('\n')){
+  const raw=raw0.replace(/^ +|\s+$/g,'');
+  const tag=raw.match(/^#? ?Thumb Recall list, (Xbox|PlayStation|Switch)(?:: (.*))?$/i);
+  if(tag){lay={x:'xbox',p:'ps',s:'switch'}[tag[1][0].toLowerCase()];name=(tag[2]||'').slice(0,60);shared=true;continue}
+  const line=raw.replace(/\*\*|`/g,'').replace(/^\s*[-•·*]\s+/,'').replace(/^ +/,'');
+  if(!line.trim()||/^[|\s:+=-]{3,}$/.test(line))continue;
+  if(line.length>500){recs.push({raw});continue}
+  // "Light: RB, Heavy: RT" is two actions
+  const seg=line.split(/\s*[,;]\s+/);
+  if(!shared&&!/[|\t]/.test(line)&&seg.length>1&&seg.every(s=>{const c=cut(s);return c&&c.c.some(any)}))for(const s of seg)recs.push({raw:s,p:cut(s)});
+  else recs.push({raw,line,p:cut(line)});
+ }
+ const two=r=>r.p&&r.p.c.length===2&&r.p.c.every(Boolean);
+ // which side holds the buttons in this list?
+ let L=0,R=0;
+ for(const r of recs)if(two(r)){const l=!!pick(r.p.c[0],lay),q=!!pick(r.p.c[1],lay);if(l&&!q)L++;if(q&&!l)R++}
+ let hd=null,other=false,cond=false;
+ for(const r of recs){
+  let done=false;
+  const miss=()=>{if(done)return;done=true;if(r.of&&!r.of.kept){r.of.kept=1;bad.push(r.of.raw)}bad.push(r.raw)};
+  const h=r.p&&!shared&&header(r.p);
+  const col=k=>[lay,'pad','btn'].map(x=>k.indexOf(x)).find(i=>i>=0)??-1;
+  if(h){hd={...h,raw:r.raw};if(col(h.k)<0)other=true;else if(h.k.includes(lay)||h.k.includes('pad'))other=false;continue}
+  const line=r.line||r.raw,one=!r.p||(!r.p.tab&&!two(r))||r.p.c.filter(Boolean).length<2;
+  const plain=line.replace(/[:#=*()|–—]/g,' '),on=shared?[]:says(plain);
+  if(!shared&&(one||two(r)&&r.p.c.some(z=>PLAT.switch.test(z)))&&/\bswitch\b|joy-?con/i.test(plain)&&!on.includes('switch'))on.push('switch');
+  // a title such as "Xbox controls" says who the next lines are for
+  if(one||(on.length&&two(r)&&!pick(r.p.c[0],lay)&&!pick(r.p.c[1],lay)&&(/controls?|version|edition|steuerung|layout|belegung/i.test(line)||r.p.c.some(z=>Object.values(PLAT).some(p=>p.test(z)))))){
+   if(on.length)other=!on.includes(lay);
+   // "With LB held:" changes the meaning of every line below it
+   if(!shared)cond=HOLD.test(line)||DOUBT.test(line)||/\+|\b(modes?|modus|modifier)\b/i.test(line)||plain.split(/\s+/).some(w=>w.length>1&&any(w)&&!WEAK.test(w));
+   hd=null;miss();continue;
+  }
+  if(hd&&r.p.tab)r.of=hd;
+  if(!shared&&(other||cond||(on.length&&!on.includes(lay)&&!(hd&&r.p.tab)))){miss();continue}
+  if(hd&&r.p.tab){
+   const c=r.p.c,k=hd.k;
+   const i=col(k);
+   // unknown columns may hold notes such as "double tap"
+   if(i<0||c.length!==hd.n||k.lastIndexOf(k[i])!==i||c.some((x,j)=>x&&(!k[j]||k[j]==='act')&&j!==hd.act)){miss();continue}
+   const x=pick(c[i],lay);
+   x&&c[hd.act]?add(c[hd.act],x,r.raw,miss):miss();continue;
+  }
+  if(!two(r)){miss();continue}
+  const[a,b]=r.p.c,l=pick(a,lay),q=pick(b,lay);let left=!!l&&!q;
+  if(!l&&!q){miss();continue}
+  if(l&&q){const wl=WEAK.test(a),wq=WEAK.test(b);
+   if(shared||R>L)left=false;else if(L>R)left=true;else if(wl!==wq)left=wq;else{miss();continue}}
+  else if((l?b:a)&&alts(l?b:a).every(any)&&!WEAK.test(l?b:a)&&!shared){miss();continue}
+  left?add(b,l,r.raw,miss):add(a,q,r.raw,miss);
+ }
+ if(rest.trim())bad.push(rest.trim());
+ return{items,bad,stick,layout:lay,over,name};
+}
+
+/* ---------- state ---------- */
+const KEY='thumb-recall-1';
+const sampleB=[['south'],['east'],['r1'],['r2'],['l1'],['r3'],['up'],['select'],['l1','r1']];
+let lang=/^de/i.test(navigator.language||'')?'de':'en';
+let S,run=null,look=false,trash=[],lock=false,got=new Set();
+const t=k=>T[lang][k];
+const sample=()=>({n:'',s:1,l:'xbox',i:T[lang].S.map((a,k)=>({a,b:sampleB[k],h:false,k}))});
+const okSet=g=>g&&Array.isArray(g.i)&&LNAME[g.l]&&g.i.every(i=>i&&typeof i.a==='string'&&Array.isArray(i.b)&&i.b.length&&i.b.every(b=>KEYS.includes(b)));
+function start(d){
+ let v=d&&d.g?d:null;
+ if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(v&&Array.isArray(v.g)&&(v.g=v.g.filter(okSet)).length){S={g:v.g,c:Math.min(Math.max(v.c|0,0),v.g.length-1)};if(T[v.lang])lang=v.lang}
+ else S={g:[sample()],c:0};
+ if(v){$('gname').value=v.dn||'';$('paste').value=v.dp||''}
+ all();
+}
+const state=()=>({...S,lang,dn:$('gname').value,dp:$('paste').value});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}};
+const cur=()=>S.g[S.c];
+const gameName=g=>g.s?t('sample'):g.n;
+const label=(k,l=cur().l)=>arrows[k]?DIR[k][lang==='de'?1:0]:NAMES[l][k]+(WORDS[l]&&WORDS[l][k]?' '+WORDS[l][k][lang==='de'?1:0]:'');
+const combo=i=>i.b.map(k=>label(k)).join(' + ')+(i.h?' ('+t('hold')+')':'');
+
+/* ---------- drawing ---------- */
+const GRID=[['l2','1/3',1],['r2','6/8',1],['l1','1/3',2],['r1','6/8',2],['select','3/4',2,'mid'],['start','5/6',2,'mid'],['up','2/3',3],['left','1/2',4],['right','3/4',4],['down','2/3',5],['north','6/7',3,'face'],['west','5/6',4,'face'],['east','7/8',4,'face'],['south','6/7',5,'face'],['l3','3/4',6,'stk'],['r3','5/6',6,'stk']];
+$('pad').innerHTML=GRID.map(([k,c,r,x])=>`<button type="button" data-k="${k}" class="${x||''}" style="grid-column:${c};grid-row:${r}"></button>`).join('');
+const padBtn=k=>$('pad').querySelector(`[data-k=${k}]`);
+function drawPad(){for(const k of KEYS){const b=padBtn(k);b.textContent=arrows[k]||NAMES[cur().l][k];b.setAttribute('aria-label',label(k))}}
+const clear=()=>$('pad').querySelectorAll('button').forEach(b=>b.classList.remove('ok','bad','part'));
+function texts(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ $('lang').textContent=lang==='de'?'English':'Deutsch';
+ $('paste').placeholder=lang==='de'?'Springen = A\nAusweichen = B\nSchwerer Angriff = RT\nHeilen = Steuerkreuz oben':'Jump = A\nDodge = B\nHeavy attack = RT\nHeal = D-pad up';
+}
+function games(){
+ $('game').replaceChildren(...S.g.map((g,i)=>{const o=new Option(gameName(g),i);return o}));
+ $('game').value=S.c;$('layout').value=cur().l;
+}
+function rows(){
+ const mk=(it,ix)=>{
+  const d=document.createElement('div');d.className='row';
+  const a=document.createElement('input');a.type='text';a.maxLength=60;a.value=it.a;a.id='a'+ix;a.setAttribute('aria-label',t('act'));
+  a.oninput=()=>{it.a=a.value;own();save()};a.onchange=()=>begin();
+  const sel=n=>{const s=document.createElement('select');s.id='s'+n+ix;s.setAttribute('aria-label',t(n?'b2':'b1'));
+   if(n)s.add(new Option(t('none'),''));for(const k of KEYS)s.add(new Option(label(k),k));s.value=it.b[n]||'';
+   s.onchange=()=>{const b=[...it.b];if(s.value)b[n]=s.value;else b.length=1;it.b=[...new Set(b)];own();rows();save();begin()};return s};
+  const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='h'+ix;c.checked=it.h;c.onchange=()=>{it.h=c.checked;own();save();begin()};l.append(c,t('hold'));
+  const x=document.createElement('button');x.type='button';x.className='x plain';x.textContent='✕';x.setAttribute('aria-label',t('rm')+': '+it.a);x.onclick=()=>{trash.push({g:cur(),it:cur().i.splice(ix,1)[0],at:ix});$('undo').hidden=false;own();rows();save();begin()};
+  d.append(a,sel(0),sel(1),l,x);return d};
+ $('rows').replaceChildren(...cur().i.map(mk));
+}
+// an edited sample becomes the player's own game
+function own(){const g=cur();if(g.s){g.n=t('noName');delete g.s;games()}}
+function all(){texts();games();drawPad();rows();begin();save()}
+// language or controller changed: same round, new labels
+function redraw(){
+ texts();games();drawPad();rows();save();
+ if(look){clear();say('',t('look'),t('lookMsg'));return ui('look')}
+ if(lock||!run.now){clearTimeout(timer);return next()}
+ ui('train');prompt_();clear();got.clear();if(run.fix)wrong();
+}
+
+/* ---------- training ---------- */
+let timer=0;const was={},told={};
+function begin(only){
+ clearTimeout(timer);look=false;lock=false;got.clear();clear();
+ const list=(only||cur().i).filter(i=>i.a.trim());
+ const cards=list.map(i=>({i,hit:0,miss:0,ms:0}));
+ for(let n=cards.length-1;n>0;n--){const m=Math.floor(Math.random()*(n+1));[cards[n],cards[m]]=[cards[m],cards[n]]}
+ run={cards,wait:cards.slice(6),q:cards.slice(0,6),now:null,fix:false,t:0};
+ next();
+}
+function ui(mode){ // train | look | done | empty
+ $('show').hidden=mode!=='train';$('look').hidden=mode==='done'||mode==='empty';$('look').textContent=look?t('lookOff'):t('lookOn');
+ $('shaky').hidden=!(mode==='done'&&run.cards.some(c=>c.miss));$('again').hidden=mode==='empty'||mode==='look';$('weak').hidden=mode!=='done'||!run.cards.some(c=>c.miss);
+ $('pad').hidden=mode==='done';
+}
+function say(q,a,m){$('q').textContent=q;$('act').textContent=a;$('msg').textContent=m||''}
+function next(){
+ lock=false;got.clear();clear();run.fix=false;
+ const done=run.cards.filter(c=>c.hit>1).length;
+ $('prog').firstElementChild.style.width=(run.cards.length?100*run.cards.reduce((s,c)=>s+Math.min(c.hit,2),0)/(2*run.cards.length):0)+'%';
+ if(!run.cards.length){say('',t('empty'),t('emptyMsg'));run.now=null;return ui('empty')}
+ if(done===run.cards.length){
+  run.now=null;const w=run.cards.filter(c=>c.miss).sort((a,b)=>b.miss-a.miss);
+  say(t('doneMsg')(run.cards.length),t('done'),w.length?t('weak'):t('clean'));
+  $('weak').replaceChildren(...w.map(c=>{const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=c.i.a+' ('+t('miss')(c.miss)+')';y.textContent=combo(c.i);l.append(x,y);return l}));
+  if(Object.keys(told).length)$('padinfo').textContent=t('startbtn');
+  return ui('done');
+ }
+ run.now=run.q.shift();run.t=Date.now();prompt_();ui('train');
+}
+function prompt_(){const i=run.now.i;say(i.b.length>1?t('q2'):t('q'),i.a+(i.h?' ('+t('hold')+')':''),'')}
+function wrong(k){
+ const c=run.now;if(!run.fix){c.miss++;c.hit=0}
+ run.fix=true;got.clear();clear();if(k)padBtn(k).classList.add('bad');
+ c.i.b.forEach(b=>padBtn(b).classList.add('ok'));
+ $('msg').textContent=t('no')(c.i.a,combo(c.i));
+}
+function press(k,pad){
+ if(look){
+  clear();padBtn(k).classList.add('ok');
+  const u=cur().i.filter(i=>i.b.includes(k)).map(i=>i.a+(i.b.length>1||i.h?' ['+combo(i)+']':''));
+  say(label(k),u.join(', ')||t('free'),'');return;
+ }
+ if(!run||lock)return;
+ if(!run.now){if(pad&&k==='start'&&run.cards.length)$('shaky').hidden?$('again').click():$('shaky').click();return}
+ const c=run.now,w=c.i.b;
+ if(!w.includes(k))return wrong(k);
+ got.add(k);
+ if(got.size<w.length){if(!run.fix)padBtn(k).classList.add('part');return}
+ lock=true;clear();w.forEach(b=>padBtn(b).classList.add('ok'));
+ if(run.fix){run.q.splice(Math.min(2,run.q.length),0,c)}
+ else{c.hit++;$('msg').textContent=t('ok');if(c.hit<2)run.q.push(c);else if(run.wait.length)run.q.push(run.wait.shift())}
+ timer=setTimeout(next,run.fix?350:450);
+}
+
+/* ---------- events ---------- */
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+$('show').onclick=()=>{if(run.now&&!lock)wrong()};
+$('look').onclick=()=>{if(lock)return;look=!look;got.clear();clear();if(look){say('',t('look'),t('lookMsg'));ui('look')}else if(run.now){ui('train');prompt_();if(run.fix)wrong()}else next()};
+$('again').onclick=()=>begin();
+$('shaky').onclick=()=>begin(run.cards.filter(c=>c.miss).map(c=>c.i));
+$('lang').onclick=()=>{lang=lang==='de'?'en':'de';S.g.forEach(g=>{if(g.s)g.i.forEach(i=>{i.a=T[lang].S[i.k]})});$('note').textContent=$('note2').textContent='';$('check').hidden=true;more();redraw()};
+$('game').onchange=e=>{S.c=+e.target.value;$('check').hidden=true;all();more()};
+$('layout').onchange=e=>{cur().l=e.target.value;$('check').hidden=true;redraw()};
+$('gname').oninput=save;$('paste').oninput=()=>{save();more()};
+// lines that were unclear can be corrected and added to the same game
+function more(){const g=cur(),b=$('more');b.hidden=!(g.p&&$('paste').value.trim());b.textContent=t('more1')(gameName(g))}
+function take(into){
+ const pad=into?cur().l:$('forpad').value;
+ if(!pad&&!/^#? ?Thumb Recall list, /im.test($('paste').value)){$('note').textContent=t('choose');$('forpad').focus();return}
+ const r=parse($('paste').value,pad||'xbox'),few=l=>l.slice(0,6).join(', ')+(l.length>6?t('more')(l.length-6):''),out=[];
+ let fresh=r.items.map(({a,b,h})=>({a,b,h})),raws=r.items.map(i=>i.raw),left=r.bad;
+ if(into){
+  const g=cur(),room=60-g.i.length;
+  // same action twice with different buttons can not be trained
+  const no=fresh.map(f=>g.i.some(i=>i.a.toLowerCase()===f.a.toLowerCase()));
+  left=left.concat(raws.filter((_,k)=>no[k]));fresh=fresh.filter((_,k)=>!no[k]);raws=raws.filter((_,k)=>!no[k]);
+  if(fresh.length>room){left=left.concat(raws.slice(room));fresh=fresh.slice(0,room);raws=raws.slice(0,room);r.over=true}
+  g.i.push(...fresh);
+ }else if(fresh.length){
+  S.g.push({n:$('gname').value.trim()||r.name||t('noName'),l:r.layout,i:fresh});S.c=S.g.length-1;$('gname').value='';
+ }
+ if(fresh.length||into){$('paste').value=left.join('\n');if(left.length)cur().p=1;else delete cur().p}
+ out.unshift(fresh.length?t('got')(fresh.length):t('nothing'));
+ if(r.over)out.push(t('max'));
+ if(r.stick.length)out.push(t('stick')(few(r.stick)));
+ if(fresh.length&&left.length)out.push(t('bad')(left.length));
+ $('note').textContent=out.join('\n');
+ $('check').hidden=!fresh.length;
+ if(fresh.length){
+  all();
+  $('check').querySelector('ul').replaceChildren(...fresh.map((i,k)=>{const l=document.createElement('li'),b=document.createElement('b'),m=document.createElement('small');b.textContent=i.a+' = '+combo(i);m.textContent=raws[k].replace(/[|\t]+/g,' | ').replace(/^ \| | \| $/g,'');l.append(b,m);return l}));
+ }
+ save();more();
+}
+$('take').onclick=()=>take(false);
+$('more').onclick=()=>take(true);
+$('train').onclick=()=>{$('check').hidden=true;$('stage').scrollIntoView({block:'start'})};
+$('toown').onclick=()=>{$('gname').scrollIntoView({block:'center'});$('gname').focus({preventScroll:true})};
+$('add').onclick=()=>{if(cur().i.length>=60){$('note2').textContent=t('max');return}own();cur().i.push({a:t('newAct'),b:['south'],h:false});rows();save();begin();const f=$('a'+(cur().i.length-1));f.focus();f.select()};
+$('copy').onclick=async()=>{
+ const x='Thumb Recall list, '+LNAME[cur().l]+': '+gameName(cur())+'\n'+cur().i.map(i=>i.a.replace(/[=|\n]/g,' ')+' = '+(i.h?'hold ':'')+i.b.map(k=>arrows[k]?DIR[k][0]:cur().l==='ps'&&WORDS.ps[k]?WORDS.ps[k][0]:cur().l==='switch'&&k==='start'?'plus':cur().l==='switch'&&k==='select'?'minus':NAMES[cur().l][k]).join(' + ')).join('\n');
+ try{await navigator.clipboard.writeText(x);$('note2').textContent=t('copied')}catch(e){$('paste').value=x;save();$('note2').textContent=t('nocopy')}
+};
+$('del').onclick=()=>{const e={g:cur(),at:S.c};trash.push(e);S.g.splice(S.c,1);if(!S.g.length){e.auto=sample();S.g=[e.auto]}S.c=Math.min(S.c,S.g.length-1);$('undo').hidden=false;$('check').hidden=true;all();more()};
+$('undo').onclick=()=>{
+ const e=trash.pop();if(!e)return;
+ if(e.it){e.g.i.splice(e.at,0,e.it);S.c=Math.max(0,S.g.indexOf(e.g))}
+ else{if(e.auto&&e.auto.s)S.g=S.g.filter(g=>g!==e.auto);S.g.splice(e.at,0,e.g);S.c=S.g.indexOf(e.g)}
+ $('undo').hidden=!trash.length;all();more();
+};
+
+$('fbcopy').onclick=async()=>{
+ const a=['fb1','fb2','fb3'].map(i=>$(i).value.trim());
+ if(!a.some(Boolean)){$('note3').textContent=t('fbempty');return}
+ const x='Thumb Recall 1.2 ('+LNAME[cur().l]+', '+lang+')\n'+['f1','f2','f3'].map((k,i)=>t(k)+' '+(a[i]||'-')).join('\n');
+ try{await navigator.clipboard.writeText(x);$('note3').textContent=t('fbok')}catch(e){$('note3').textContent=t('fbno')+'\n'+x}
+};
+
+/* ---------- real controller ---------- */
+
+function poll(){
+ let list=[];try{list=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){$('padinfo').textContent=t('blocked');return}
+ for(const p of list){
+  if(!p||!p.connected)continue;
+  if(!told[p.index]){told[p.index]=1;$('padinfo').textContent=t(p.mapping==='standard'?'pads':'odd');was[p.index]=p.buttons.slice(0,16).map(b=>b.pressed||b.value>.5)} // the press that wakes a controller is no answer
+  if(p.mapping!=='standard')continue;
+  const old=was[p.index]||[],nowB=p.buttons.slice(0,16).map(b=>b.pressed||b.value>.5);
+  nowB.forEach((d,i)=>{if(d&&!old[i])press(KEYS[i],true)});
+  // both buttons of a pair must be down together
+  nowB.forEach((d,i)=>{if(!d&&old[i]&&got.has(KEYS[i])&&!lock){got.delete(KEYS[i]);padBtn(KEYS[i]).classList.remove('part')}});
+  was[p.index]=nowB;
+ }
+ requestAnimationFrame(poll);
+}
+addEventListener('gamepaddisconnected',e=>{delete was[e.gamepad.index];delete told[e.gamepad.index]});
+requestAnimationFrame(poll);
+window.thumbRecall={parse,state,now:()=>run&&run.now&&run.now.i};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>state());
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+more();
+}
+</script>
+<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Thumb%20Recall%3A%20">Tell us on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup Ballast</title>
+<link rel="canonical" href="https://aithwerkstatt.github.io/tools/backup-ballast/">
+<meta name="description" content="See what makes your Home Assistant backup so big. The file stays on your device.">
+<meta name="claude:search" content="Shows what takes up the space in a Home Assistant backup file. You open one .tar backup and see its parts as a proportional map and a ranked list, or open two backups and see what grew between them. Files are read in the browser only. Dark teal page with a cargo-style block map. Also known as a backup size analyzer, treemap or disk usage viewer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#10201f);--ink:light-dark(#14302f,#eee7d8);--dim:light-dark(#4d6462,#a5b8b4);--line:light-dark(#cfc8b8,#2c4543);--card:light-dark(#fffdf7,#182d2b);--hull:#0f3d3e;--go:#f2603c;--err:light-dark(#a32a10,#ff9c80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.hull{background:var(--hull);color:#f4efe4}
+h1,h2{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:26px;margin-bottom:12px}
+p{margin:8px 0;max-width:68ch}.hull p{color:#d5e0da}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0 12px}
+label.f{display:block;border:2px dashed #7fa39d;border-radius:6px;padding:14px;cursor:pointer;min-height:76px;position:relative}
+label.f:hover,label.f.over{border-color:#fff;background:#ffffff14}
+label.f b{display:block}label.f span{color:#d5e0da;font-size:14px;overflow-wrap:anywhere}
+label.f input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:16px}
+label.f:focus-within,button:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #ffc857;outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:var(--go);color:#1c0903;cursor:pointer}
+button.q{background:transparent;color:inherit;border:1px solid currentColor}
+[hidden]{display:none!important}
+#prog{height:10px;background:#ffffff26;border-radius:5px;overflow:hidden;margin-top:12px}#prog i{display:block;height:100%;width:0;background:var(--go)}
+#msg{min-height:1.5em}#msg.bad{color:#ffd0c2;font-weight:600}
+#map{position:relative;height:clamp(240px,42vw,400px);margin-top:16px;border-radius:6px;overflow:hidden;background:#0a2c2d}
+#map div{position:absolute;border:1px solid #0a2c2d;padding:7px 9px;overflow:hidden;font-size:14px;line-height:1.25;color:#14211f}
+#map b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{font-size:clamp(20px,3vw,26px);line-height:1.25;max-width:48ch;font-weight:600;overflow-wrap:anywhere;color:var(--ink)}
+ol.top{list-style:none;margin:16px 0 0;padding:0}ol.top li{padding:14px 0;border-top:1px solid var(--line)}
+.row{display:flex;gap:14px;align-items:baseline;justify-content:space-between}.row b{overflow-wrap:anywhere}.row strong{flex:none;white-space:nowrap;font-size:19px}
+.bar{height:8px;margin:7px 0;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}
+.tip,.small{color:var(--dim);font-size:15px;margin:4px 0;overflow-wrap:anywhere}
+.warn{border:1px solid var(--err);color:var(--err);border-radius:6px;padding:12px 14px;margin:14px 0;max-width:none}
+details{border-top:1px solid var(--line)}details details{margin-left:14px}
+summary,.leaf{display:flex;gap:10px;justify-content:space-between;padding:10px 0;min-height:44px}summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary span:first-child::before{content:"+";display:inline-block;width:18px;color:var(--go);font-weight:700}details[open]>summary span:first-child::before{content:"–"}
+.leaf{border-top:1px solid var(--line);margin-left:14px;padding-left:18px}summary span:first-child,.leaf span:first-child{flex:1}summary span,.leaf span{overflow-wrap:anywhere}summary span:last-child,.leaf span:last-child{white-space:nowrap;flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+textarea{width:100%;min-height:70px;font:inherit;padding:10px;border:1px solid var(--dim);border-radius:6px;background:var(--card);color:var(--ink);margin:4px 0 12px}
+a{color:inherit}
+</style></head><body>
+<header class="band hull"><div class="in">
+<h1>What makes your Home Assistant backup so big?</h1>
+<p>Open the backup file and see what fills it. Add an older one to see what grew.</p>
+<div class="pick">
+<label class="f" id="la"><b>Backup to check</b><span id="na">Choose or drop a .tar file</span><input type="file" id="fa" aria-label="Backup to check"></label>
+<label class="f" id="lb"><b>Older backup, optional</b><span id="nb">Shows what grew since then</span><input type="file" id="fb" aria-label="Older backup, optional"></label>
+</div>
+<div class="row" style="justify-content:flex-start;align-items:center;flex-wrap:wrap"><button id="run">Show what is inside</button><button id="stop" class="q" hidden>Cancel</button><button id="clear" class="q" hidden>Start over</button></div>
+<div id="prog" hidden><i></i></div>
+<p id="msg" role="status">Your file stays on this device. Nothing is uploaded or saved. Once this page is open, it also works with the internet switched off.</p>
+<p id="ex" style="font-weight:600">Example with made-up numbers. Open your own backup above.</p>
+<p id="of" class="small" hidden></p>
+<div id="map" aria-hidden="true"></div>
+</div></header>
+<main class="band" id="res"><div class="in">
+<p id="head" class="big" tabindex="-1"></p>
+<div id="warn"></div>
+<h2 id="th" style="margin-top:24px">Biggest things inside</h2>
+<p class="small">Sizes are after compression, so a file can be much bigger on your system than here.</p>
+<ol id="top" class="top"></ol>
+<p><button id="copy" class="q">Copy this summary</button> <span id="cok" class="small" role="status"></span></p>
+<p class="small">The summary contains file and folder names. Read it before you post it anywhere.</p>
+<h2 style="margin-top:34px">Look through everything</h2>
+<div id="tree"></div>
+<p class="small">Sizes of single files are estimates and can be off by about 0.2 MB. Totals per part are exact. This page does not check whether a backup is intact or can be restored.</p>
+</div></main>
+<section class="band" style="background:var(--card)"><div class="in two">
+<div><h2>Getting a readable file</h2>
+<p>In Home Assistant open Settings, System, Backups, then Show all backups. Open the three dots menu of a backup and choose Download. That copy is unlocked while downloading if it was made with the encryption key you use now.</p>
+<p>A backup copied straight from a network drive or cloud folder is usually still locked. Then this page can only show the size of each part, not the files inside. It never asks for your key.</p></div>
+<div><h2>Before you delete anything</h2>
+<p>Apps were called add-ons in older versions of Home Assistant.</p>
+<p>Do not delete files just because they are listed here. Leaving a part out of the backup means you cannot restore it from there.</p>
+<p>A backup contains passwords. Do not send the file itself to anyone who wants to help you.</p>
+<p class="small">Tips are based on the Home Assistant pages on <a href="https://www.home-assistant.io/common-tasks/general/backups/">backups</a> and <a href="https://www.home-assistant.io/integrations/recorder/">the recorder</a> and on forum reports, as of 29 December 2026.</p></div>
+</div></section>
+<section class="band"><div class="in">
+<h2>Did it help?</h2>
+<p>This page cannot receive messages. Write your answer, copy it and paste it where you found the link. The copy also contains your browser name and version.</p>
+<label for="q1">Did it help you?</label><textarea id="q1"></textarea>
+<label for="q2">What is missing?</label><textarea id="q2"></textarea>
+<label for="q3">What is broken?</label><textarea id="q3"></textarea>
+<button id="fcopy">Copy my answer</button> <span id="fok" class="small" role="status"></span>
+<p class="small" style="margin-top:26px">Backup Ballast, version 2, 29 December 2026. Built and tested by an AI (Claude), with sample backups and one backup from a fresh Home Assistant 2026.12.4. Tried in Chromium, Firefox 162 and WebKitGTK 2.52 on Linux. Not yet tested with the backup of a real home, on a real phone or in Safari. Free and independent, not made or endorsed by the Home Assistant project.</p>
+</div></section>
+<script>
+{
+const VERSION='2';
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>{const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+' GB':a>=1e6?(n/1e6).toFixed(a>=1e8?0:1)+' MB':a>=1e3?Math.round(n/1e3)+' KB':Math.round(n)+' bytes'};
+class Stop extends Error{} class Bad extends Error{}
+const dec=new TextDecoder();
+const cstr=(b,o,l)=>{let e=o;while(e<o+l&&b[e])e++;return dec.decode(b.subarray(o,e))};
+const num=(b,o,l)=>{ // octal, or base-256 for files above 8 GB
+  if(b[o]&128){let v=b[o]&127;for(let i=o+1;i<o+l;i++)v=v*256+b[i];return v}
+  return parseInt(cstr(b,o,l).trim()||'0',8)};
+const okHeader=b=>{let s=0;for(let i=0;i<512;i++)s+=i>147&&i<156?32:b[i];return s===num(b,148,8)};
+const pax=b=>{const o={};let p=0;while(p<b.length){let e=p;while(e<b.length&&b[e]!==32)e++;const l=parseInt(dec.decode(b.subarray(p,e)),10);if(!(l>0))break;const t=dec.decode(b.subarray(e+1,p+l-1)),q=t.indexOf('=');o[t.slice(0,q)]=t.slice(q+1);p+=l}return o};
+// Turns header blocks into entries. Shared by the outer file and the inner archives.
+class Head{
+  constructor(){this.next={};this.global={}}
+  read(b){
+    if(!okHeader(b))throw new Bad('header');
+    const type=String.fromCharCode(b[156]),x={...this.global,...this.next};
+    let name=cstr(b,0,100);if(cstr(b,257,5)==='ustar'&&b[262]===0){const p=cstr(b,345,155);if(p)name=p+'/'+name}
+    let size=num(b,124,12);
+    if('xgLK'.includes(type))return{meta:type,size};
+    if(x.path)name=x.path;if(x.size)size=+x.size;
+    this.next={};
+    if('123456'.includes(type))size=0;
+    if(!Number.isFinite(size))throw new Bad('header');
+    return{name,size,dir:type==='5'};
+  }
+  meta(t,b){if(t==='x')Object.assign(this.next,pax(b));if(t==='g')Object.assign(this.global,pax(b));if(t==='L')this.next.path=cstr(b,0,b.length)}
+}
+const pad=n=>(512-n%512)%512, zero=b=>b.every(v=>!v);
+const slice=async(f,a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+async function outer(file){
+  const h=new Head(),out=[];let p=0,ended=false;
+  while(p+512<=file.size){
+    const b=await slice(file,p,p+512);
+    if(zero(b)){ended=true;break}
+    let e;try{e=h.read(b)}catch(x){if(!out.length)throw x;return{out,cut:true,rest:0}}
+    p+=512;
+    if(e.meta){if(e.size>1e6)throw new Bad('header');h.meta(e.meta,await slice(file,p,p+e.size))}
+    else out.push({name:e.name,size:e.size,at:p,dir:e.dir});
+    p+=e.size+pad(e.size);
+  }
+  return{out,cut:p>file.size||!ended,rest:Math.max(0,file.size-p)};
+}
+// Streams one inner archive. Never holds more than a few chunks in memory.
+class Inner{
+  constructor(){this.h=new Head();this.buf=new Uint8Array(512);this.have=0;this.left=0;this.skip=0;this.files=[];this.cur=null;this.win=new Map();this.done=false;this.metaBuf=null}
+  add(f,n){this.win.set(f,(this.win.get(f)||0)+n)}
+  push(c){let p=0;
+    while(p<c.length){
+      if(this.done){this.add(null,c.length-p);return}
+      if(this.left){const n=Math.min(this.left,c.length-p);
+        if(this.metaBuf){this.metaBuf.d.set(c.subarray(p,p+n),this.metaBuf.d.length-this.left);this.add(null,n)}else this.add(this.cur,n);
+        this.left-=n;p+=n;
+        if(!this.left&&this.metaBuf){this.h.meta(this.metaBuf.t,this.metaBuf.d);this.metaBuf=null}
+        continue}
+      if(this.skip){const n=Math.min(this.skip,c.length-p);this.add(this.cur,n);this.skip-=n;p+=n;continue}
+      const n=Math.min(512-this.have,c.length-p);this.buf.set(c.subarray(p,p+n),this.have);this.have+=n;p+=n;this.add(this.cur,n);
+      if(this.have===512){this.have=0;
+        if(zero(this.buf)){this.done=true;continue}
+        const e=this.h.read(this.buf);
+        if(e.meta){if(e.size>1e6)throw new Bad('header');this.metaBuf={t:e.meta,d:new Uint8Array(e.size)};if(!e.size)this.metaBuf=null}
+        else{this.cur={name:e.name,raw:e.size,packed:0};if(!e.dir)this.files.push(this.cur)}
+        this.left=e.size;this.skip=pad(e.size)}
+    }}
+  // share the compressed bytes among the files they produced
+  settle(bytes){let t=0;for(const n of this.win.values())t+=n;if(!t)return false;for(const[f,n]of this.win)if(f)f.packed+=bytes*n/t;this.win.clear();return true}
+}
+const STEP=1<<16;
+async function inner(blob,tick,job){
+  const first=new Uint8Array(await blob.slice(0,512).arrayBuffer());
+  const gz=first[0]===0x1f&&first[1]===0x8b,plain=first.length===512&&okHeader(first);
+  if(!first.length)return{files:[],cut:true};
+  if(!gz&&zero(first))return{files:[],cut:false}; // an empty, uncompressed archive
+  if(!gz&&!plain)return{locked:true};
+  const t=new Inner();let owed=0,broken=false;
+  if(plain){for(let p=0;p<blob.size&&!t.done;p+=STEP*16){if(job.off)throw new Stop();const c=new Uint8Array(await blob.slice(p,p+STEP*16).arrayBuffer());try{t.push(c)}catch(e){broken=true;break}t.settle(c.length);tick(c.length)}
+    return{files:t.files,cut:broken||!t.done}}
+  const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(),r=ds.readable.getReader();
+  const reading=(async()=>{for(;;){const{done,value}=await r.read();if(done)break;t.push(value);if(owed&&t.settle(owed))owed=0}})();
+  reading.catch(()=>{});w.closed.catch(()=>{});
+  try{
+    for(let p=0;p<blob.size;p+=STEP){
+      if(job.off)throw new Stop();
+      const c=new Uint8Array(await blob.slice(p,p+STEP).arrayBuffer());
+      await Promise.race([w.write(c),reading.then(()=>{throw new Bad('gzip')})]);
+      owed+=c.length;if(t.settle(owed))owed=0;tick(c.length);
+    }
+    await Promise.race([w.close(),reading]);await reading;
+  }catch(e){
+    r.cancel().catch(()=>{});w.abort().catch(()=>{});
+    if(e instanceof Stop)throw e;
+    if(!t.done)broken=true; // bytes after a complete archive are harmless padding
+  }
+  t.settle(owed);
+  return{files:t.files,cut:broken||!t.done};
+}
+const NAMES={homeassistant:'Home Assistant settings and history',media:'Media folder',share:'Share folder',ssl:'SSL folder','addons_local':'Local apps folder','apps_local':'Local apps folder',supervisor:'Supervisor settings'};
+const node=n=>({n,v:0,raw:0,k:new Map()});
+const child=(o,n)=>{let c=o.k.get(n);if(!c)o.k.set(n,c=node(n));return c};
+async function readBackup(file,tick,job){
+  if(!file.size)throw new Bad('This file is empty.');
+  if(file.size<512)throw new Bad('This does not look like a Home Assistant backup. The file is too small.');
+  const root=node(file.name),notes=[];root.v=file.size;
+  const b=await slice(file,0,512);
+  let list,rest=0;
+  if(b[0]===0x1f&&b[1]===0x8b)list=[{name:file.name,size:file.size,at:0}]; // a single inner part
+  else{
+    if(b[0]===0x50&&b[1]===0x4b)throw new Bad('This is a ZIP file. Choose the .tar file that Home Assistant made.');
+    if(dec.decode(b.subarray(0,9))==='SecureTar')throw new Bad('This is one locked part of a backup. Choose the whole .tar file.');
+    let o;try{o=await outer(file)}catch(e){if(e instanceof Bad)throw new Bad('This does not look like a Home Assistant backup. Choose the .tar file, not the file with your backup key and not a settings file.');throw e}
+    list=o.out.filter(e=>!e.dir);rest=o.rest;
+    if(!list.length)throw new Bad('This .tar file has nothing in it.');
+    if(o.cut)notes.push('The file ends too early. The download or copy may be incomplete, so parts can be missing here.');
+  }
+  let info=null;const j=list.find(e=>/^(\.\/)?(backup|snapshot)\.json$/.test(e.name));
+  if(j&&j.size<5e6)try{info=JSON.parse(dec.decode(await slice(file,j.at,j.at+j.size)))}catch(e){}
+  const names=Object.assign(Object.create(null),NAMES);for(const a of[].concat(info?.addons||[],info?.apps||[]))if(a&&a.slug)names[a.slug]=String(a.name||a.slug)+' (app)';
+  if(!info&&!list.some(e=>/\.(tar|tgz|tar\.gz)$/.test(e.name)))throw new Bad('This .tar file is not a Home Assistant backup.');
+  let used=0,locked=0,damaged=[],cutFile=false;
+  for(const e of list){
+    const id=e.name.replace(/^.*\//,'').replace(/\.(tar\.gz|tgz|tar)$/,'');
+    const part=child(root,id);part.label=names[id]||id;
+    if(e.at+e.size>file.size)cutFile=true;
+    const real=Math.min(e.size,Math.max(0,file.size-e.at));part.v+=real;used+=real;
+    if(!/\.(tar|tgz|tar\.gz)$/.test(e.name)){tick(real);continue}
+    let seen=0;const got=await inner(file.slice(e.at,e.at+real),n=>{seen+=n;tick(n)},job);tick(real-seen);
+    if(got.locked){locked++;part.locked=true;continue}
+    if(got.cut)damaged.push(part.label);
+    if(list.length===1&&got.files.some(f=>/^(\.\/)?(backup|snapshot)\.json$/.test(f.name))&&got.files.some(f=>/\.tar(\.gz)?$/.test(f.name)))throw new Bad('This backup was packed a second time. Unpack it once, then choose the .tar file inside.');
+    for(const f of got.files){
+      let path=f.name.replace(/^(\.\/)+/,'').split('/').filter(Boolean);
+      if(id==='homeassistant'&&path[0]==='data')path[0]='config';
+      let o=part;for(const s of path){o=child(o,s);o.v+=f.packed;o.raw+=f.raw}
+      part.raw+=f.raw;
+    }
+    const known=[...part.k.values()].reduce((t,c)=>t+c.v,0);
+    if(got.cut&&real-known>0){const x=child(part,'part that could not be read');x.v=real-known;x.lost=true}
+  }
+  if(damaged.length)notes.push('Could not read all of: '+damaged.join(', ')+'. The files listed for it are incomplete.');
+  if(rest>Math.max(1e6,file.size*.02)){const x=child(root,'after-end');x.label='Data after the end of the backup';x.v=rest;notes.push(fmt(rest)+' sit after the regular end of this file. Archive programs do not show them. The file may be damaged, so make a fresh backup and compare.')}
+  return{root,notes,locked,bad:cutFile||damaged.length>0||notes.some(n=>n.startsWith('The file ends')),parts:list.length,info,name:file.name,size:file.size};
+}
+// Finds the few places that explain most of the size (or growth).
+function culprits(root,w,min){
+  const out=[];
+  const go=(o,path)=>{const big=[...o.k.values()].filter(c=>w(c)>=min);
+    if(!big.length){if(path.length)out.push({o,path,v:w(o),rest:false});return}
+    let s=0;for(const c of big){s+=w(c);go(c,path.concat(c))}
+    if(path.length&&w(o)-s>=min)out.push({o,path,v:w(o)-s,rest:true})};
+  go(root,[]);return out.sort((a,b)=>b.v-a.v)}
+// Same idea for growth (s=1) or shrinking (s=-1). Growth and shrinking are added up separately,
+// so a deleted video cannot hide a database that grew in the same folder.
+function changes(root,s,min){
+  const up=o=>s>0?o.up:o.down,down=o=>s>0?o.down:o.up,out=[];
+  const go=(o,path)=>{const kids=[...o.k.values()];
+    if(!kids.length){if(up(o)>=min)out.push({o,path,v:up(o),rest:false});return}
+    let v=0,big=0;for(const c of kids){if(up(c)>=min){big++;go(c,path.concat(c))}else if(down(c)>=min)big++;else v+=s*(c.v-c.old)}
+    if(path.length&&v>=min)out.push({o,path,v,rest:big>0})};
+  go(root,[]);return out.sort((a,b)=>b.v-a.v)}
+function merge(a,b){ // new, old -> node with v, old
+  const m=node(a?a.n:b.n);m.v=a?a.v:0;m.old=b?b.v:0;m.raw=a?a.raw:0;m.label=(a||b).label;m.locked=(a&&a.locked)||(b&&b.locked);m.lost=(a||b).lost;m.lockText=m.locked?(a&&a.locked?(b&&b.locked?'locked in both':'locked'):'locked in the older backup'):'';
+  if(!m.locked)for(const n of new Set([...(a?a.k.keys():[]),...(b?b.k.keys():[])]))m.k.set(n,merge(a&&a.k.get(n),b&&b.k.get(n)));
+  const d=m.v-m.old,kids=[...m.k.values()];
+  m.up=kids.length?kids.reduce((t,c)=>t+c.up,0):Math.max(0,d);m.down=kids.length?kids.reduce((t,c)=>t+c.down,0):Math.max(0,-d);
+  return m}
+const title=p=>p.length===1?(p[0].label||p[0].n):p.slice(1).map(x=>x.n).join('/');
+function tip(c){
+  const part=c.path[0].n,f=c.path.map(x=>x.n).join('/').toLowerCase(),has=r=>r.test(f);
+  if(part==='after-end')return'';
+  if(c.path.at(-1).lost)return'This data is damaged or missing, so nobody can say which files it belongs to. Make a new backup.';
+  if(has(/\.db\.corrupt/))return'An old, damaged copy of your sensor history. Home Assistant set it aside and does not use it any more, but it still goes into every backup, even without History. Changing the history settings does not shrink it. Before you delete it, save a copy elsewhere.';
+  if(has(/home-assistant_v\d+\.db-(wal|shm)/))return'A helper file of your sensor history. Do not delete it by hand. It normally becomes small again after Home Assistant restarts.';
+  if(has(/home-assistant_v\d+\.db/))return'This is your sensor history. Home Assistant keeps 10 days in detail unless you changed it, and long-term statistics without limit. You can exclude sensors that change very often in the recorder settings. The file does not shrink right away: Home Assistant cleans it up on the second Sunday of the month and needs as much free space as the file is big. You can also leave History out of the backup, but then a restore brings back no past sensor values.';
+  if(has(/mariadb|influxdb|postgres|timescale|victoria|prometheus/))return'A database app with its own data. Limit how long it keeps data, or leave this app out and back it up separately.';
+  if(has(/piper|whisper|\.onnx|vosk/))return'Probably downloaded voice models. They can usually be downloaded again. Write down the app settings before you leave the app out, and keep voices you made yourself.';
+  if(has(/esphome.*(build|platformio)|\.platformio/))return'Files ESPHome made while building. Use Clean build files in ESPHome.';
+  if(c.path.length>1&&has(/\.(tar|tgz|zip|tar\.gz|bak)$|\/backups?(\/|$)/))return'Looks like an older backup inside this backup. Move it to another drive if you still need it.';
+  if(has(/\.(mp4|mkv|jpe?g|png|avi|mov|webm|ts)$|frigate|snapshots?|recordings?|cameras?|clips|photos?|videos?/))return'Probably pictures or camera recordings. Set how long they are kept, or store them outside the folders that are backed up.';
+  if(has(/\.log(\.\d+)?$|\/logs?(\/|$)/))return'A log file. If it is large, something repeats the same message. Fix that first.';
+  if(has(/\/\.git(\/|$)/))return'Version history kept by git.';
+  if(has(/node_modules/))return'Program parts that were installed automatically.';
+  if(part==='media'||part==='share')return'You can leave this folder out in the backup settings, if you have another copy.';
+  return''}
+let state;
+const colors=['#f2603c','#ffc857','#8fd0c0','#f3a7a0','#b8d86b','#9fc3ee','#e8c9a0','#c9b5e8'];
+function show(){
+  const{a,b,example}=state,cmp=!!b;let root=a.root;
+  if(cmp)root=merge(a.root,b.root);
+  state.root=root;
+  const min=cmp?Math.max(2e5,Math.abs(a.size-b.size)*.05):Math.max(1,a.size*.02);
+  const list=(cmp?changes(root,1,min):culprits(root,o=>o.v,min)).slice(0,12),shrunk=cmp?changes(root,-1,min).slice(0,5):[];
+  state.list=list;state.shrunk=shrunk;
+  $('ex').hidden=!example;$('map').hidden=$('res').hidden=false;$('cok').textContent='';
+  $('of').hidden=!!example;$('of').textContent=example?'':`Result for ${a.name}, ${fmt(a.size)}`+(b?`, compared with ${b.name}, ${fmt(b.size)}`:'');
+  const t=list[0],where=t&&(t.path.length>1?' in '+t.path[0].label:'');
+  let head;
+  if(cmp){const d=a.size-b.size;head=d===0?'Both backups have the same size.':`This backup is ${fmt(Math.abs(d))} ${d>0?'bigger':'smaller'} than the older one.`;
+    const x=d<0?shrunk[0]:t;if(x&&d)head+=` The biggest ${d>0?'growth':'drop'}: ${title(x.path)}${x.path.length>1?' in '+x.path[0].label:''}, ${fmt(x.v)}.`}
+  else head=t?`${Math.round(t.v/a.size*100)}% of this ${fmt(a.size)} backup is ${t.rest?'smaller files in ':''}${title(t.path)}${where}.`:'';
+  const lost=[a.bad&&(cmp?'the backup to check':'this backup'),cmp&&b.bad&&'the older backup'].filter(Boolean).join(' and ');
+  if(lost)head=cmp?`No reliable comparison: ${lost} is incomplete or damaged. Differences below can come from missing data.`:`This backup is incomplete or damaged, so the picture below is not reliable. Make or download it again.`;
+  $('head').textContent=head;
+  const notes=[...a.notes];if(cmp)notes.push(...b.notes.map(n=>'Older backup: '+n));
+  const some=x=>x.locked===x.parts-(x.info?1:0)?'All':'Some',how=' Download it through Home Assistant to look inside, see below.';
+  if(cmp&&b.locked)notes.unshift(`${some(b)} parts of the older backup are locked, so only their total size can be compared.`+how);
+  if(a.locked)notes.unshift(`${some(a)} parts of ${cmp?'the backup to check':'this backup'} are locked, so only their total size is visible.`+how);
+  if(cmp&&a.info?.date&&b.info?.date&&Date.parse(a.info.date)<Date.parse(b.info.date))notes.unshift('The first backup is older than the second one. You may have swapped them.');
+  $('warn').innerHTML=notes.map(n=>`<p class="warn">${esc(n)}</p>`).join('');
+  $('th').textContent=cmp?'What grew':'Biggest things inside';
+  const max=Math.max(1,...list.map(c=>c.v)),li=(c,s)=>{const x=s==='-'?'':tip(c);return`<li><div class="row"><b>${c.rest?'Smaller files in ':''}${esc(title(c.path))}</b><strong>${s}${fmt(c.v)}</strong></div>${s==='-'?'':`<div class="bar"><i style="width:${c.v/max*100}%"></i></div>`}${c.path.length>1?`<p class="small">${esc(c.path[0].label)}</p>`:''}${x?`<p class="tip">${esc(x)}</p>`:''}</li>`};
+  $('top').innerHTML=(list.length?list.map(c=>li(c,cmp?'+':'')).join(''):`<li>${cmp?'Nothing grew noticeably.':'Nothing in this file could be read.'}</li>`)+(shrunk.length?'<li><b>Got smaller</b></li>'+shrunk.map(c=>li(c,'-')).join(''):'');
+  tree();map();
+}
+function tree(){
+  const cmp=!!state.b,val=o=>cmp?`${fmt(o.v)} (${o.v-o.old>=0?'+':''}${fmt(o.v-o.old)})`:fmt(o.v);
+  const fill=(box,o)=>{const all=[...o.k.values()].sort((x,y)=>Math.max(y.v,y.old||0)-Math.max(x.v,x.old||0)),kids=all.slice(0,40);
+    for(const c of kids){const txt=c.label||c.n;
+      if(!c.k.size){const d=document.createElement('div');d.className='leaf';d.innerHTML=`<span>${esc(txt)}${c.locked?` (${c.lockText||'locked'})`:''}</span><span>${val(c)}</span>`;box.append(d);continue}
+      const d=document.createElement('details');d.innerHTML=`<summary><span>${esc(txt)}</span><span>${val(c)}</span></summary>`;
+      d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.f){d.dataset.f=1;fill(d,c)}});box.append(d)}
+    if(all.length>40){const d=document.createElement('div');d.className='leaf';d.innerHTML=`<span>${all.length-40} smaller entries</span><span>${fmt(all.slice(40).reduce((s,c)=>s+c.v,0))}</span>`;box.append(d)}};
+  $('tree').textContent='';fill($('tree'),state.root)}
+function map(){
+  const box=$('map'),W=box.clientWidth,H=box.clientHeight;if(!state||!W||!H)return;
+  const cl=culprits(state.root,o=>o.v,Math.max(1,state.a.size*.02)).slice(0,14),items=cl.map(c=>({v:c.v,t:(c.rest?'Smaller files in ':'')+title(c.path),b:(c.rest?'Smaller files in ':'')+(c.path.length>1&&!/^(data|config|\.storage)$/.test(c.path.at(-1).n)?c.path.at(-1).n:c.path[0].label||c.path[0].n),p:c.path[0]}));
+  const other=state.a.size-items.reduce((s,i)=>s+i.v,0);if(other>state.a.size*.005)items.push({v:other,t:'Everything else',p:null});
+  const parts=[...new Set(items.map(i=>i.p))],out=[];
+  const lay=(a,x,y,w,h)=>{if(!a.length)return;if(a.length===1){out.push([a[0],x,y,w,h]);return}
+    const T=a.reduce((s,i)=>s+i.v,0);let s=0,k=0;do s+=a[k++].v;while(k<a.length-1&&s+a[k].v/2<T/2);const r=s/T;
+    if(w>h){lay(a.slice(0,k),x,y,w*r,h);lay(a.slice(k),x+w*r,y,w*(1-r),h)}else{lay(a.slice(0,k),x,y,w,h*r);lay(a.slice(k),x,y+h*r,w,h*(1-r))}};
+  lay(items.sort((a,b)=>b.v-a.v),0,0,W,H);
+  box.innerHTML=out.map(([i,x,y,w,h])=>`<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${i.p?colors[parts.indexOf(i.p)%colors.length]:'#c5cdc6'}">${w>64&&h>44?`<b>${esc(i.b||i.t)}</b>${fmt(i.v)}`:''}</div>`).join('')}
+const ro=new ResizeObserver(map);ro.observe($('map'));
+const blank=()=>{state=null;for(const i of['ex','of','map','res'])$(i).hidden=true};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+let job=null;
+async function run(){
+  if(job)return;
+  const A=$('fa').files[0],B=$('fb').files[0];
+  if(!A){say(B?'Choose the backup to check in the first box.':'Choose a backup file first.',true);return}
+  if(typeof DecompressionStream==='undefined'){say('This browser is too old to read backups. Please update it or try another one.',true);return}
+  job={off:false};const mine=job,total=A.size+(B?B.size:0);let done=0,last=0;
+  const tick=n=>{done+=n;const t=performance.now();if(!mine.off&&t-last>120){last=t;const p=Math.min(100,done/total*100);$('prog').firstChild.style.width=p+'%';say('Reading, '+Math.floor(p)+'% done. Keep this page open.')}};
+  $('prog').hidden=false;$('prog').firstChild.style.width='0';$('stop').hidden=false;$('run').disabled=true;say('Reading…');
+  try{const a=await readBackup(A,tick,mine);let b=null;if(B)try{b=await readBackup(B,tick,mine)}catch(e){if(e instanceof Bad)throw new Bad('Older backup: '+e.message);throw e}
+    if(mine.off)throw new Stop();state={a,b};show();say('Done. Read on this device, nothing was uploaded.');$('clear').hidden=false;$('head').focus({preventScroll:true})}
+  catch(e){blank();if(e instanceof Stop){if(mine.off==='new')ready();else say('Cancelled. Press “Show what is inside” to start again.')}else{say(e instanceof Bad?e.message:'This file could not be read. If it is on a network drive, copy it to this device first.',true);$('clear').hidden=false}}
+  finally{const back=document.activeElement===$('stop')||document.activeElement===document.body;job=null;$('prog').hidden=true;$('stop').hidden=true;$('run').disabled=false;if(back)$('run').focus()}}
+$('run').addEventListener('click',run);$('stop').addEventListener('click',()=>{if(job)job.off=true});
+for(const[f,n,l,d]of[['fa','na','la','Choose or drop a .tar file'],['fb','nb','lb','Shows what grew since then']]){
+  $(f).addEventListener('change',()=>{const x=$(f).files[0];$(n).textContent=x?x.name+', '+fmt(x.size):d;
+    if(job)job.off='new';if($('fa').files[0]||$('fb').files[0]){blank();$('clear').hidden=false;ready()}else start()});
+  $(f).addEventListener('dragenter',()=>$(l).classList.add('over'));for(const e of['dragleave','drop'])$(f).addEventListener(e,()=>$(l).classList.remove('over'))}
+for(const e of['dragover','drop'])addEventListener(e,x=>{if(x.target.type!=='file')x.preventDefault()});
+const ready=()=>{if($('fa').files[0]||$('fb').files[0])say($('fa').files[0]?'Ready. Press “Show what is inside”.':'Now choose the backup to check in the first box.');else start()};
+const start=()=>{$('clear').hidden=true;say('Your file stays on this device. Nothing is uploaded or saved.');sample()};
+$('clear').addEventListener('click',()=>{for(const f of['fa','fb'])$(f).value='';for(const f of['fa','fb'])$(f).dispatchEvent(new Event('change'));$('fa').focus()});
+async function copy(t,o){try{await navigator.clipboard.writeText(t);$(o).textContent='Copied.'}catch(e){const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.setAttribute('aria-label','Text to copy');$(o).textContent='Copying is blocked here. Select the text and copy it yourself.';$(o).append(x);x.select()}}
+$('copy').addEventListener('click',()=>{const s=state,l=(c,p)=>`- ${p}${fmt(c.v)}  ${c.path[0].label}${c.path.length>1?': '+(c.rest?'smaller files in ':'')+title(c.path):''}`;
+  copy([(s.example?'EXAMPLE DATA. ':'')+$('head').textContent,...s.list.map(c=>l(c,s.b?'+':'')),...s.shrunk.map(c=>l(c,'-')),'(Backup Ballast, version '+VERSION+')'].join('\n'),'cok')});
+$('fcopy').addEventListener('click',()=>{const v=['q1','q2','q3'].map(i=>$(i).value.trim());if(!v.some(Boolean)){$('fok').textContent='Write something first.';return}
+  copy(`Backup Ballast, version ${VERSION}\nDid it help? ${v[0]||'-'}\nWhat is missing? ${v[1]||'-'}\nWhat is broken? ${v[2]||'-'}\nBrowser: ${navigator.userAgent}`,'fok')});
+function sample(){
+  const root=node('example');const put=(id,label,files)=>{const p=child(root,id);p.label=label;for(const[path,mb]of files){p.v+=mb*1e6;let o=p;for(const s of path.split('/')){o=child(o,s);o.v+=mb*1e6}}root.v+=p.v};
+  put('homeassistant',NAMES.homeassistant,[['config/home-assistant_v2.db',1240],['config/www/camera/door.mp4',210],['config/custom_components',64],['config/.storage',22]]);
+  put('core_piper','Piper (app)',[['data/en_US-voice.onnx',560]]);put('a0d7b954_influxdb','InfluxDB (app)',[['data/influxdb',330]]);put('core_mosquitto','Mosquitto broker (app)',[['data/mosquitto.db',3]]);
+  state={a:{root,notes:[],locked:0,size:root.v,name:'example'},b:null,example:true};$('cok').textContent='';show()}
+sample();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
+<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Ballast%3A%20">Tell us on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
+</body></html>

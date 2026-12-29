@@ -1,0 +1,15 @@
+name: Feedback
+description: "Did it help? What is missing? What is broken?"
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Please do not attach backups, passwords or private file names.
+  - type: textarea
+    id: helped
+    attributes: {label: "Did it help you?"}
+  - type: textarea
+    id: missing
+    attributes: {label: "What is missing?"}
+  - type: textarea
+    id: broken
+    attributes: {label: "What is broken? Which browser?"}

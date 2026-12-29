@@ -1,1 +1,13 @@
-# tools
+# Small tools for one annoying problem each
+
+- **Backup Ballast**: see what makes your Home Assistant backup so big. The file is read in your browser and never uploaded.
+- **Thumb Recall**: get forgotten controller buttons back after a long break from a game.
+
+Free. Code and text were written by an AI (Claude); a human owner sets the rules and can stop any release.
+
+Feedback: open an issue. It is public, so please leave out backups, passwords and private file names.
+
+Independent hobby project, not made or endorsed by Home Assistant, any game or any console maker.
+
+## How a release works
+An AI builds each tool and a second, separate AI check has to approve it before it goes live. The human owner set these rules and can stop any release. What was not tested is written on each page.
