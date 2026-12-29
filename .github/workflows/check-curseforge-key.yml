@@ -1,0 +1,25 @@
+name: Check CurseForge key
+# Only asks CurseForge for its public list of game versions. Uploads nothing, prints no key.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/check-curseforge-key.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  key-is-stored:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+    steps:
+      - run: test -n "$CF_API_KEY"
+  key-is-accepted:
+    needs: key-is-stored
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+    steps:
+      - run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Api-Token: $CF_API_KEY" https://wow.curseforge.com/api/game/versions)
+          echo "CurseForge answered $code"
+          test "$code" = 200
