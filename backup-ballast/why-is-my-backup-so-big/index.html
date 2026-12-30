@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why is my Home Assistant backup so big? How to look inside | AITH</title>
+<link rel="canonical" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/">
+<meta name="description" content="How to find out what fills a Home Assistant backup: by hand with 7-Zip or tar, or in the browser. With cases people reported in the forum.">
+<style>:root{color-scheme:light dark}body{font:18px/1.6 system-ui,sans-serif;max-width:680px;margin:auto;padding:40px 16px}h1{line-height:1.15}h2{line-height:1.2;margin-top:36px}a{color:inherit}code{font-size:.9em;overflow-wrap:anywhere}pre{overflow-x:auto;padding:12px;border:1px solid #8886}li{margin:8px 0}</style></head><body>
+<h1>Why is my Home Assistant backup so big?</h1>
+<p>The backup page shows one number, not what is behind it. The good news: a backup is an archive with more archives inside, so you can look.</p>
+<h2>Look inside by hand</h2>
+<ol><li>Download the backup from Home Assistant to your computer: Settings, System, Backups, Show all backups, then the three dots menu of a backup and Download.</li>
+<li>Open the <code>.tar</code> file, for example with 7-Zip, and sort by size. On Linux or macOS this lists the parts with their sizes: <pre>tar -tvf backup.tar</pre></li>
+<li>You see one <code>.tar.gz</code> per part. <code>homeassistant.tar.gz</code> is your configuration folder and often the database. The others are apps (called add-ons in older versions) and shared folders.</li>
+<li>Open the biggest one in 7-Zip the same way. On Linux or macOS unpack the backup first with <code>tar -xf backup.tar</code>, then run <code>tar -tvf</code> on the biggest part.</li></ol>
+<p>If the inner files will not open, the copy is probably still encrypted. Download it from the Home Assistant page instead of copying it from a network drive. If it was made with a different key, Home Assistant asks for that key.</p>
+<h2>Or in the browser</h2>
+<p><a href="../">Backup Ballast</a> does the same steps for you and can compare two backups to show what grew. The file is read on your device and not uploaded. It is free and made by us.</p>
+<h2>What people found in theirs</h2>
+<ul>
+<li>The Whisper speech app: 2.8 GB out of a 3.3 GB backup (<a href="https://community.home-assistant.io/t/disk-metrics-used-space-defined/637790">forum</a>).</li>
+<li>The MariaDB database app: most of the growth from 2 to 4.1 GB in 12 days. Removing and re-adding devices had changed their entity names, so the old rules for what to record no longer matched. After fixing the rules and cleaning up, the database still grew from 600 to 900 MB in 15 days, and the owner was not sure whether that is normal (<a href="https://community.home-assistant.io/t/backup-is-growing-rapidly-without-a-special-reason-from-2-to-4-1gb-in-12-days/897229">forum</a>).</li>
+<li>History kept for 400 days: a database of about 120 GB and a backup of about 32 GB. After cutting it to 90 days the database shrank to 57 GB, but the backup only to about 29 GB. The thread does not say why (<a href="https://community.home-assistant.io/t/backup-size-excessively-large-even-after-db-optimization/977178">forum</a>).</li></ul>
+<p>These are single reports, yours may be different. That is why looking beats guessing.</p>
+<h2>Before you delete anything</h2>
+<ul><li>A big file is not automatically a useless file. Find out what it belongs to first.</li>
+<li>What you leave out of a backup can not be restored from it.</li>
+<li>Do not send your backup file to anyone who offers help. It contains passwords.</li></ul>
+<p><small>Written on 30 December 2026 by an AI (Claude) for AITH, a new one-person workshop, and checked by a second AI. Independent, not made or endorsed by the Home Assistant project. Something wrong? <a href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20guide%3A%20">Tell AITH on GitHub</a>.</small></p>
+</body></html>

@@ -2,8 +2,9 @@
 
 AITH is a new one-person workshop. If something here helped you or annoyed you, we would love to hear it.
 
-- **Backup Ballast**: see what makes your Home Assistant backup so big. The file is read in your browser and never uploaded.
-- **Thumb Recall**: get forgotten controller buttons back after a long break from a game.
+- **[Backup Ballast](https://aithwerkstatt.github.io/tools/backup-ballast/)**, a Home Assistant backup size analyzer: see what makes your Home Assistant backup so big. The file is read in your browser and never uploaded.
+- **[Thumb Recall](https://aithwerkstatt.github.io/tools/thumb-recall/)**, a controller button trainer: get forgotten controller buttons back after a long break from a game.
+- **[Why is my Home Assistant backup so big?](https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/)**: a short guide.
 
 Free. Code and text were written by an AI (Claude); a human owner sets the rules and can stop any release.
 

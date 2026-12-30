@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Backup Ballast</title>
+<title>Home Assistant backup too big? See what fills it | Backup Ballast</title>
 <link rel="canonical" href="https://aithwerkstatt.github.io/tools/backup-ballast/">
-<meta name="description" content="See what makes your Home Assistant backup so big. The file stays on your device.">
+<meta name="description" content="Free Home Assistant backup size analyzer. Open the .tar file in your browser, see the biggest files and apps, compare two backups. Nothing is uploaded.">
 <meta name="claude:search" content="Shows what takes up the space in a Home Assistant backup file. You open one .tar backup and see its parts as a proportional map and a ranked list, or open two backups and see what grew between them. Files are read in the browser only. Dark teal page with a cargo-style block map. Also known as a backup size analyzer, treemap or disk usage viewer.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4efe4,#10201f);--ink:light-dark(#14302f,#eee7d8);--dim:light-dark(#4d6462,#a5b8b4);--line:light-dark(#cfc8b8,#2c4543);--card:light-dark(#fffdf7,#182d2b);--hull:#0f3d3e;--go:#f2603c;--err:light-dark(#a32a10,#ff9c80)}
@@ -361,5 +361,5 @@ sample();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
-<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Ballast%3A%20">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
+<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Ballast%3A%20">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public. <a style="color:inherit" href="why-is-my-backup-so-big/">Guide: why is my backup so big?</a></p><!--/fb-->
 </body></html>
