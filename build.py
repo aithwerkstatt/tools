@@ -12,7 +12,7 @@ tools={"backup-ballast":("Backup Ballast","See what makes your Home Assistant ba
 search={"backup-ballast":("Home Assistant backup too big? See what fills it | Backup Ballast","Free Home Assistant backup size analyzer. Open the .tar file in your browser, see the biggest files and apps, compare two backups. Nothing is uploaded."),
 "thumb-recall":("Forgot the controls of a game? Free controller button trainer | Thumb Recall","Back after months and forgot the buttons? Type in the controls of your own game and practice them by tapping or with a controller. Free, no account."),
 "backup-homecoming":("Would your Home Assistant backup restore? Two-minute check | Backup Homecoming","Free Home Assistant backup restore check. Answer ten questions and see what comes back on a new machine, what is lost and what to fix today. Nothing is sent."),
-"issue-ferry":("GitHub issues to Jira or Azure DevOps CSV | Issue Ferry","Turn GitHub issues into a CSV file for Jira Cloud or Azure Boards, with labels and comments. Runs in your browser, no account, no token.")}
+"issue-ferry":("Import GitHub issues into Jira with comments (free CSV) | Issue Ferry","Turn GitHub issues and comments into a CSV file for Jira Cloud or Azure Boards. Free, in your browser, no token. Import not yet tested in a real account.")}
 guide="backup-ballast/why-is-my-backup-so-big/"
 for d,(n,t) in tools.items():
     p=pathlib.Path(d,"index.html");s=p.read_text()
