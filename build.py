@@ -6,10 +6,12 @@ base=f"https://{owner.lower()}.github.io/{repo}/" if repo.lower()!=f"{owner.lowe
 issues=f"https://github.com/{owner}/{repo}/issues/new?template=feedback.yml&title="
 tools={"backup-ballast":("Backup Ballast","See what makes your Home Assistant backup so big. The file stays on your device."),
 "thumb-recall":("Thumb Recall","Get forgotten controller buttons back into your thumbs after a long break from a game."),
+"backup-homecoming":("Backup Homecoming","Ten questions: would your Home Assistant backup really bring your house back?"),
 "issue-ferry":("Issue Ferry","Turn GitHub issues into a CSV file for Jira Cloud or Azure Boards. No account, no token.")}
 # What people type into a search: page title and description
 search={"backup-ballast":("Home Assistant backup too big? See what fills it | Backup Ballast","Free Home Assistant backup size analyzer. Open the .tar file in your browser, see the biggest files and apps, compare two backups. Nothing is uploaded."),
 "thumb-recall":("Forgot the controls of a game? Free controller button trainer | Thumb Recall","Back after months and forgot the buttons? Type in the controls of your own game and practice them by tapping or with a controller. Free, no account."),
+"backup-homecoming":("Would your Home Assistant backup restore? Two-minute check | Backup Homecoming","Free Home Assistant backup restore check. Answer ten questions and see what comes back on a new machine, what is lost and what to fix today. Nothing is sent."),
 "issue-ferry":("GitHub issues to Jira or Azure DevOps CSV | Issue Ferry","Turn GitHub issues into a CSV file for Jira Cloud or Azure Boards, with labels and comments. Runs in your browser, no account, no token.")}
 guide="backup-ballast/why-is-my-backup-so-big/"
 for d,(n,t) in tools.items():
