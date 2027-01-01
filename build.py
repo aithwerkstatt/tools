@@ -20,7 +20,7 @@ for d,(n,t) in tools.items():
     s=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta name="description"[^>]*>\n?','',s)
     st,sd=search[d]
     s=re.sub(r'<title>.*?</title>',lambda m:f'<title>{html.escape(st)}</title>\n<link rel="canonical" href="{base}{d}/">\n<meta name="description" content="{html.escape(sd)}">',s,count=1,flags=re.S)
-    bar=f'<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="{html.escape(issues+quote(n+": "))}">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public.{' <a style="color:inherit" href="why-is-my-backup-so-big/">Guide: why is my backup so big?</a>' if d=='backup-ballast' else ''}</p><!--/fb-->\n'
+    bar=f'<!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="{html.escape(issues+quote(n+": "))}">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public. <a style="color:inherit" href="https://github.com/{owner}/{repo}/releases/latest/download/{d}.html">Download this tool as one file</a> to keep a copy on your device. GitHub counts downloads; we only see the number.{' <a style="color:inherit" href="why-is-my-backup-so-big/">Guide: why is my backup so big?</a>' if d=='backup-ballast' else ''}</p><!--/fb-->\n'
     i=s.index("</main>") if d=="thumb-recall" and "</main>" in s else None
     i=s.rindex("</body>");s=s[:i]+bar+s[i:]
     p.write_text(s)
