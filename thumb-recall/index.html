@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Forgot the controls of a game? Free controller button trainer | Thumb Recall</title>
-<link rel="canonical" href="https://aithwerkstatt.github.io/tools/thumb-recall/">
 <meta name="description" content="Back after months and forgot the buttons? Type in the controls of your own game and practice them by tapping or with a controller. Free, no account.">
-<meta name="claude:search" content="A trainer for players who come back to a game and have forgotten its controller buttons. You paste or type the controls of your own game, then an action is named and you press the button on a drawn gamepad, by tapping or with a real controller. Teal stage with a large cream gamepad, German and English. Other names: controller button quiz, controls refresher, gamepad flashcards.">
+<meta name="claude:search" content="A trainer for players who come back to a game and have forgotten its controller buttons. You paste or type the controls of your own game, then an action is named and you press the button on a drawn gamepad, by tapping or with a real controller. Teal stage with a large cream gamepad, English, German, Spanish, French, Brazilian Portuguese, Japanese and Polish. Other names: controller button quiz, controls refresher, gamepad flashcards.">
+<link rel="alternate" hreflang="en" href="https://aithwerkstatt.github.io/tools/thumb-recall/">
+<link rel="alternate" hreflang="de" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=de">
+<link rel="alternate" hreflang="es" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=fr">
+<link rel="alternate" hreflang="pt-BR" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=pt">
+<link rel="alternate" hreflang="ja" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=ja">
+<link rel="alternate" hreflang="pl" href="https://aithwerkstatt.github.io/tools/thumb-recall/?lang=pl">
+<link rel="alternate" hreflang="x-default" href="https://aithwerkstatt.github.io/tools/thumb-recall/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1f1e);--ink:light-dark(#14211f,#eef4f1);--soft:light-dark(#4b5c59,#b3c4c0);--line:light-dark(#c9d3d0,#38504d);--field:light-dark(#ffffff,#162b29);--stage:#0f625d;--pad:#f4efe2;--key:#1d2b2a;--hot:#ff7a5c;--ok:#0b7f4f;--bad:#c22a1c}
@@ -16,6 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF
 #stage{background:var(--stage);color:#fff;padding:14px 0 28px}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 h1{font-size:22px;line-height:1.1;margin:0}
+header #langs{order:1;margin:0!important}
 h2{font-size:26px;line-height:1.15;margin:0 0 8px}
 button,select,input,textarea{font:inherit;border-radius:10px}
 button{min-height:44px;padding:8px 14px;border:0;cursor:pointer;font-weight:650}
@@ -64,11 +72,11 @@ textarea{min-height:140px;resize:vertical}
 </head>
 <body>
 <div id="stage"><div class="in">
-<header><h1>Thumb Recall</h1><button id="lang" type="button">Deutsch</button></header>
-<p id="intro"><span data-t="intro"></span> <button id="toown" type="button" data-t="toown"></button></p>
+<header><h1>Thumb Recall</h1></header>
+<p id="intro"><span>Been away and forgot the buttons? Get them back here. Below is a sample to try.</span> <button id="toown" type="button">Add my own game</button></p>
 <div class="bar">
-<label><span data-t="game">Game</span><select id="game"></select></label>
-<label><span data-t="pad">Controller</span><select id="layout"><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
+<label><span>Game</span><select id="game"></select></label>
+<label><span>Controller</span><select id="layout"><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
 </div>
 <div id="prog"><i></i></div>
 <div id="ask" aria-live="polite"><small id="q"></small><span id="act"></span><div id="msg"></div></div>
@@ -76,70 +84,63 @@ textarea{min-height:140px;resize:vertical}
 <div id="pad"></div>
 <p id="padinfo" role="status"></p>
 <div class="acts">
-<button id="show" type="button" data-t="show">I don't know</button>
+<button id="show" type="button">I don't know</button>
 <button id="look" type="button"></button>
-<button id="shaky" type="button" class="main" hidden data-t="shaky">Only the shaky ones</button>
-<button id="again" type="button" data-t="again">Start over</button>
+<button id="shaky" type="button" class="main" hidden>Only the shaky ones</button>
+<button id="again" type="button">Start over</button>
 </div>
 </div></div>
 <main class="in">
 <section>
-<h2 data-t="h_paste">Bring your own game</h2>
-<p data-t="p_paste"></p>
-<label><span data-t="name">Name of the game</span><input type="text" id="gname" maxlength="60" autocomplete="off"></label>
+<h2>Bring your own game</h2>
+<p>Write one action per line, for example “Dodge = B”. Simple copied lists and tables with a title row work too. Anything unclear stays in the box.</p>
+<label><span>Name of the game</span><input type="text" id="gname" maxlength="60" autocomplete="off"></label>
 <div style="height:10px"></div>
-<label><span data-t="forpad"></span><select id="forpad"><option value="" data-t="auto"></option><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
+<label><span>Which controller is this list for?</span><select id="forpad"><option value="">Please choose</option><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Switch</option></select></label>
 <div style="height:10px"></div>
-<label><span data-t="list">Controls, one per line</span><textarea id="paste" spellcheck="false"></textarea></label>
-<div class="btns"><button id="take" type="button" class="go" data-t="take">Read list</button><button id="more" type="button" class="plain" hidden></button></div>
+<label><span>Controls, one action per line</span><textarea id="paste" spellcheck="false"></textarea></label>
+<div class="btns"><button id="take" type="button" class="go">Read list</button><button id="more" type="button" class="plain" hidden></button></div>
 <p id="note" role="status"></p>
-<div id="check" hidden><p data-t="chk"></p><ul></ul><div class="btns"><button id="train" type="button" class="go" data-t="train"></button></div></div>
+<div id="check" hidden><p>Is this right? Each entry shows what was read, with the line from your list below it.</p><ul></ul><div class="btns"><button id="train" type="button" class="go">Looks right, train now</button></div></div>
 </section>
 <section>
-<h2 data-t="h_edit">Check and change the buttons</h2>
-<p class="soft" data-t="p_edit"></p>
+<h2>Check and change the buttons</h2>
+<p class="soft">The second field is for actions that need two buttons at once. “Hold” is only a reminder, the length is not checked. If you switch the controller above, the position of a button stays the same, not its letter.</p>
 <div id="rows"></div>
-<div class="btns"><button id="add" type="button" class="go" data-t="add">Add an action</button><button id="copy" type="button" class="plain" data-t="copy">Copy list to share</button><button id="del" type="button" class="plain" data-t="del">Delete this game</button><button id="undo" type="button" class="plain" hidden data-t="undo">Undo delete</button></div>
+<div class="btns"><button id="add" type="button" class="go">Add an action</button><button id="copy" type="button" class="plain">Copy list to share</button><button id="del" type="button" class="plain">Delete this game</button><button id="undo" type="button" class="plain" hidden>Undo delete</button></div>
 <p id="note2" role="status"></p>
 </section>
 <section>
-<h2 data-t="h_how">Good to know</h2>
-<p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p><p class="soft" data-t="p4"></p>
+<h2>Good to know</h2>
+<p>An action is done when you hit it twice in a row without a mistake. Whatever you mix up comes back soon. Reloading the page starts the round over.</p><p>Tap the drawn buttons, or connect a real controller and press one of its buttons. Moving and looking with the sticks is not asked.</p><p>Everything stays in this browser. The page sends your lists nowhere and needs no account. Clearing your browser data also clears your list, so copy it first.</p><p class="soft">Made by AITH, a new one-person workshop. We build with an AI (Claude), and we say so: it wrote and tested this page. Checked with a simulated controller, not yet with real hardware. The sample controls are made up. For keyboard and mouse there are other free practice pages. Not connected to any controller maker.</p>
 </section>
 <section>
-<h2 data-t="h_fb">Tell us what to fix</h2>
-<p data-t="p_fb"></p>
-<label><span data-t="f1">Did it help you?</span><input type="text" id="fb1" maxlength="300" autocomplete="off"></label>
+<h2>Tell us what to fix</h2>
+<p>AITH is one person and brand new. Your three short answers help decide what gets better next. The page sends nothing: copy the text and paste it where you read about Thumb Recall. What several people miss comes first.</p>
+<label><span>Did it help you?</span><input type="text" id="fb1" maxlength="300" autocomplete="off"></label>
 <div style="height:10px"></div>
-<label><span data-t="f2">What is missing?</span><input type="text" id="fb2" maxlength="300" autocomplete="off"></label>
+<label><span>What is missing?</span><input type="text" id="fb2" maxlength="300" autocomplete="off"></label>
 <div style="height:10px"></div>
-<label><span data-t="f3">What is broken?</span><input type="text" id="fb3" maxlength="300" autocomplete="off"></label>
-<div class="btns"><button id="fbcopy" type="button" class="go" data-t="fbcopy">Copy my feedback</button></div>
+<label><span>What is broken?</span><input type="text" id="fb3" maxlength="300" autocomplete="off"></label>
+<div class="btns"><button id="fbcopy" type="button" class="go">Copy my feedback</button></div>
 <p id="note3" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 </section>
 </main>
+<script src="../sprache.js"></script>
 <script>
 {
+const KEY='thumb-recall-1',HAVE=['de','es','fr','pt','ja','pl'];let away=false;
+const asked=(new URLSearchParams(location.search).get('lang')||'').toLowerCase().split('-')[0];
+// as before: the page remembers the language, and a German browser starts in German
+if(window.Sprache&&location.protocol!=='file:'&&!new URLSearchParams(location.search).has('lang')){
+ let want;try{want=JSON.parse(localStorage.getItem(KEY)).lang}catch(e){}
+ if(!want&&/^de/i.test(navigator.language||''))want='de';
+ if(HAVE.includes(want)){away=true;location.replace('?lang='+want+location.hash)}
+}
+const main=()=>{
+const t=window.Sprache?Sprache.t:(s,v)=>{const r=typeof s==='object'?s[v.n===1?'one':'other']:s;return v?r.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):r};
+const lang=window.Sprache?Sprache.lang:'en';
 const $=i=>document.getElementById(i);
-const T={
-de:{game:'Spiel',pad:'Controller',show:'Weiß ich nicht',shaky:'Nur die wackligen',again:'Von vorn',lookOn:'Spickzettel',lookOff:'Weiter üben',
-h_paste:'Dein eigenes Spiel',p_paste:'Schreib je Zeile eine Aktion, zum Beispiel „Ausweichen = B“. Einfache kopierte Listen und Tabellen mit Überschrift gehen auch. Was unklar ist, bleibt im Feld stehen.',intro:'Lange nicht gespielt und die Tasten vergessen? Hol sie dir hier zurück. Unten läuft ein Beispiel.',toown:'Mein Spiel eintragen',forpad:'Für welchen Controller ist die Liste?',auto:'Bitte wählen',choose:'Wähl zuerst, für welchen Controller die Liste ist. A und X liegen je nach Hersteller woanders.',more1:n=>'Zu „'+n+'“ dazunehmen',chk:'Stimmt das? Fett steht, was gelesen wurde, darunter die Zeile aus deiner Liste.',train:'Passt, jetzt üben',blocked:'Diese Seite darf hier keinen Controller lesen. Tippe auf die Tasten.',startbtn:'Weiter mit Start auf dem Controller.',name:'Name des Spiels',list:'Steuerung, eine Aktion je Zeile',take:'Liste lesen',
-h_edit:'Tasten prüfen und ändern',p_edit:'Das zweite Feld ist für Aktionen mit zwei Tasten gleichzeitig. „Halten“ ist nur ein Hinweis, die Dauer wird nicht geprüft. Wechselst du oben den Controller, bleibt der Platz der Taste gleich, nicht der Buchstabe.',add:'Aktion dazu',copy:'Liste kopieren und teilen',del:'Dieses Spiel löschen',undo:'Löschen rückgängig',
-h_how:'Gut zu wissen',p1:'Eine Aktion sitzt, wenn du sie zweimal hintereinander ohne Fehler triffst. Was du verwechselst, kommt bald wieder. Lädst du die Seite neu, beginnt die Runde von vorn.',p2:'Du kannst auf die gezeichneten Tasten tippen oder einen echten Controller anschließen und dort eine Taste drücken. Laufen und Kamera mit den Sticks werden nicht abgefragt.',p3:'Alles bleibt in diesem Browser. Die Seite schickt deine Listen nirgendwohin und braucht kein Konto. Löschst du die Browserdaten, ist auch deine Liste weg: Kopier sie dir vorher.',p4:'Gemacht von AITH, einer neuen Ein-Personen-Werkstatt. Wir bauen mit KI (Claude) und sagen das auch: Sie hat diese Seite geschrieben und getestet. Mit einem nachgeahmten Controller geprüft, noch nicht mit echten Geräten. Die Beispielsteuerung ist ausgedacht. Für Tastatur und Maus gibt es andere freie Übungsseiten. Keine Verbindung zu den Herstellern der Controller.',
-q:'Welche Taste?',q2:'Welche zwei Tasten?',hold:'halten',ok:'Richtig',no:(a,b)=>a+' liegt auf '+b+'. Drück sie jetzt.',done:'Sitzt!',doneMsg:n=>n+' Aktionen aufgefrischt.',clean:'Kein einziger Fehler.',weak:'Das war wacklig:',miss:n=>n+(n===1?' Fehler':' Fehler'),
-look:'Tipp auf eine Taste',lookMsg:'Hier siehst du, was sie macht.',free:'Nicht belegt',empty:'Noch keine Aktionen',emptyMsg:'Trag unten welche ein.',none:'—',newAct:'Neue Aktion',noName:'Mein Spiel',
-got:n=>n+(n===1?' Aktion übernommen.':' Aktionen übernommen.'),stick:a=>'Weggelassen, weil es ein Stick oder das ganze Steuerkreuz ist: '+a+'. Ist das Eindrücken gemeint, schreib L3 oder R3.',bad:n=>(n===1?'Eine Stelle war':n+' Stellen waren')+' unklar und steht noch im Feld. Ändere sie zum Beispiel in „Springen = A“ und nimm sie dazu, oder lösch sie. Doppelt tippen, Reihenfolgen und „während“ kann die Seite nicht abfragen.',nothing:'Ich habe keine eindeutigen Tasten gefunden. Schreib je Zeile zum Beispiel: Springen = A',max:'Mehr als 60 Aktionen gehen nicht. Der Rest steht noch im Feld.',copied:'Kopiert. Wer den Text oben einfügt, hat deine Liste.',nocopy:'Kopieren ging nicht. Markier den Text im Feld oben.',odd:'Dein Controller meldet eine ungewöhnliche Belegung. Tippe lieber auf die Tasten.',pads:'Controller erkannt.',rm:'Entfernen',b1:'Taste',b2:'Zweite Taste',act:'Aktion',more:n=>' und '+n+' weitere',
-h_fb:'Sag uns, was besser werden soll',p_fb:'AITH ist eine Person und ganz neu. Deine drei kurzen Antworten entscheiden mit, was als Nächstes besser wird. Die Seite schickt nichts ab: Kopier den Text und füg ihn dort ein, wo du von Thumb Recall gelesen hast. Was mehreren fehlt, kommt zuerst dran.',f1:'Hat es dir geholfen?',f2:'Was fehlt?',f3:'Was ist kaputt?',fbcopy:'Rückmeldung kopieren',fbempty:'Schreib erst in mindestens ein Feld etwas.',fbok:'Kopiert. Jetzt dort einfügen, wo du davon gelesen hast.',fbno:'Kopieren ging nicht. Markier diesen Text:',
-sample:'Beispiel (ausgedacht)',S:['Springen','Ausweichen','Leichter Angriff','Schwerer Angriff','Blocken','Gegner anvisieren','Heilen','Karte öffnen','Spezialangriff']},
-en:{game:'Game',pad:'Controller',show:"I don't know",shaky:'Only the shaky ones',again:'Start over',lookOn:'Cheat sheet',lookOff:'Keep training',
-h_paste:'Bring your own game',p_paste:'Write one action per line, for example “Dodge = B”. Simple copied lists and tables with a title row work too. Anything unclear stays in the box.',intro:'Been away and forgot the buttons? Get them back here. Below is a sample to try.',toown:'Add my own game',forpad:'Which controller is this list for?',auto:'Please choose',choose:'First choose which controller this list is for. A and X sit in different places depending on the maker.',more1:n=>'Add to “'+n+'”',chk:'Is this right? Each entry shows what was read, with the line from your list below it.',train:'Looks right, train now',blocked:'This page may not read controllers here. Tap the buttons instead.',startbtn:'Press Start on the controller to go on.',name:'Name of the game',list:'Controls, one action per line',take:'Read list',
-h_edit:'Check and change the buttons',p_edit:'The second field is for actions that need two buttons at once. “Hold” is only a reminder, the length is not checked. If you switch the controller above, the position of a button stays the same, not its letter.',add:'Add an action',copy:'Copy list to share',del:'Delete this game',undo:'Undo delete',
-h_how:'Good to know',p1:'An action is done when you hit it twice in a row without a mistake. Whatever you mix up comes back soon. Reloading the page starts the round over.',p2:'Tap the drawn buttons, or connect a real controller and press one of its buttons. Moving and looking with the sticks is not asked.',p3:'Everything stays in this browser. The page sends your lists nowhere and needs no account. Clearing your browser data also clears your list, so copy it first.',p4:'Made by AITH, a new one-person workshop. We build with an AI (Claude), and we say so: it wrote and tested this page. Checked with a simulated controller, not yet with real hardware. The sample controls are made up. For keyboard and mouse there are other free practice pages. Not connected to any controller maker.',
-q:'Which button?',q2:'Which two buttons?',hold:'hold',ok:'Right',no:(a,b)=>a+' is on '+b+'. Press it now.',done:'Got it back!',doneMsg:n=>n+' actions refreshed.',clean:'Not a single mistake.',weak:'These were shaky:',miss:n=>n+(n===1?' mistake':' mistakes'),
-look:'Tap a button',lookMsg:'You will see what it does.',free:'Not used',empty:'No actions yet',emptyMsg:'Add some below.',none:'—',newAct:'New action',noName:'My game',
-got:n=>n+(n===1?' action added.':' actions added.'),stick:a=>'Left out because it is a stick or the whole D-pad: '+a+'. If you press the stick in, write L3 or R3.',bad:n=>(n===1?'One part was':n+' parts were')+' unclear and still in the box. Change it to something like “Jump = A” and add it, or delete it. Double taps, sequences and “while” can not be trained here.',nothing:'No clear buttons found. Write one per line, for example: Jump = A',max:'60 actions is the limit. The rest is still in the box.',copied:'Copied. Anyone who pastes this text above has your list.',nocopy:'Copying failed. Select the text in the box above.',odd:'Your controller reports an unusual layout. Tapping the buttons is safer.',pads:'Controller found.',rm:'Remove',b1:'Button',b2:'Second button',act:'Action',more:n=>' and '+n+' more',
-h_fb:'Tell us what to fix',p_fb:'AITH is one person and brand new. Your three short answers help decide what gets better next. The page sends nothing: copy the text and paste it where you read about Thumb Recall. What several people miss comes first.',f1:'Did it help you?',f2:'What is missing?',f3:'What is broken?',fbcopy:'Copy my feedback',fbempty:'Please write something in at least one field first.',fbok:'Copied. Now paste it where you read about this page.',fbno:'Copying failed. Select this text:',
-sample:'Sample (made up)',S:['Jump','Dodge','Light attack','Heavy attack','Block','Lock on','Heal','Open map','Special attack']}};
 const KEYS=['south','east','west','north','l1','r1','l2','r2','select','start','l3','r3','up','down','left','right']; // order = standard gamepad
 const LNAME={xbox:'Xbox',ps:'PlayStation',switch:'Switch'};
 const arrows={up:'▲',down:'▼',left:'◀',right:'▶'};
@@ -147,8 +148,9 @@ const NAMES={
 xbox:{south:'A',east:'B',west:'X',north:'Y',l1:'LB',r1:'RB',l2:'LT',r2:'RT',l3:'L3',r3:'R3',select:'View',start:'Menu'},
 ps:{south:'✕',east:'○',west:'□',north:'△',l1:'L1',r1:'R1',l2:'L2',r2:'R2',l3:'L3',r3:'R3',select:'Create',start:'Options'},
 switch:{south:'B',east:'A',west:'Y',north:'X',l1:'L',r1:'R',l2:'ZL',r2:'ZR',l3:'L3',r3:'R3',select:'−',start:'+'}};
-const WORDS={ps:{south:['Cross','Kreuz'],east:['Circle','Kreis'],west:['Square','Quadrat'],north:['Triangle','Dreieck']}};
-const DIR={up:['D-pad up','Steuerkreuz oben'],down:['D-pad down','Steuerkreuz unten'],left:['D-pad left','Steuerkreuz links'],right:['D-pad right','Steuerkreuz rechts']};
+const WORDS={ps:{south:'Cross',east:'Circle',west:'Square',north:'Triangle'}};
+const DIR={up:'D-pad up',down:'D-pad down',left:'D-pad left',right:'D-pad right'};
+const SAMPLE=['Jump','Dodge','Light attack','Heavy attack','Block','Lock on','Heal','Open map','Special attack'];
 
 /* ---------- reading pasted controls ---------- */
 const COMMON={cross:'south',kreuz:'south','✕':'south','×':'south','✖':'south',circle:'east',kreis:'east','○':'east','◯':'east',square:'west',quadrat:'west',viereck:'west','□':'west',triangle:'north',dreieck:'north','△':'north',
@@ -163,12 +165,12 @@ const HOLD=/\b(hold|held|holding|halten|gehalten|gedrückt)(?!\p{L})/iu;
 const DOUBT=/\b(double|twice|triple|repeat(edly)?|mash|rapidly|while|when|after|during|then|doppelt?|zweimal|dreimal|mehrmals|mehrfach|wiederholt|während|wenn|nach|dann|not|nicht|times|mal)(?!\p{L})|\b[23] ?x\b|\bx ?[23]\b|→|>/iu;
 const PRESS=/^(press|pressed|click|clicked|klick|klicken|drücken|gedrückt|push|push in|press in|eindrücken|reindrücken)$/i;
 const PLAT={ps:/^(sony )?(play ?station|ps|dual ?sense|dual ?shock)( ?[1-5])?( ?\/ ?(ps ?)?[45])?( (buttons?|controls?|controller|tasten?))?$/i,xbox:/^(microsoft )?xbox( ?(360|one|series( x.?s?)?))?( ?\/ ?(xbox|pc))?( (buttons?|controls?|controller|tasten?))?$/i,switch:/^(nintendo )?(switch|nintendo)( ?2| pro)?( (buttons?|controls?|controller|tasten?))?$/i};
-function token(t,lay){
- t=t.trim();
- if(COMMON[t])return COMMON[t];
- if(LET[lay][t])return LET[lay][t];
- const press=/(^|\s)(press|click|klick|klicken|drücken|push)(\s|$)/.test(t);
- const s=t.replace(/[- ](taste|button|knopf)$/,'').replace(/(^|\s)(press|click|klick|klicken|drücken|push|tap|tippen|button|taste|key|the|die|den|in|on)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+function token(w,lay){
+ w=w.trim();
+ if(COMMON[w])return COMMON[w];
+ if(LET[lay][w])return LET[lay][w];
+ const press=/(^|\s)(press|click|klick|klicken|drücken|push)(\s|$)/.test(w);
+ const s=w.replace(/[- ](taste|button|knopf)$/,'').replace(/(^|\s)(press|click|klick|klicken|drücken|push|tap|tippen|button|taste|key|the|die|den|in|on)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
  let m;
  if(m=s.match(/^(left|right|linke[rn]?|rechte[rn]?|l|r)[ -]?(analog |thumb ?)?stick$/)||s.match(/^([lr])s$/))return press?(/^l/.test(m[1])?'l3':'r3'):'STICK';
  if(m=s.match(/^(?:d-?pad|directional pad|steuerkreuz|digi-?kreuz)[ -]?(up|down|left|right|oben|hoch|unten|links|rechts)?$/)||s.match(/^(up|down|left|right) (?:on )?(?:d-?pad)$/))
@@ -308,26 +310,25 @@ function parse(text,lay){
 }
 
 /* ---------- state ---------- */
-const KEY='thumb-recall-1';
 const sampleB=[['south'],['east'],['r1'],['r2'],['l1'],['r3'],['up'],['select'],['l1','r1']];
-let lang=/^de/i.test(navigator.language||'')?'de':'en';
 let S,run=null,look=false,trash=[],lock=false,got=new Set();
-const t=k=>T[lang][k];
-const sample=()=>({n:'',s:1,l:'xbox',i:T[lang].S.map((a,k)=>({a,b:sampleB[k],h:false,k}))});
+const sample=()=>({n:'',s:1,l:'xbox',i:SAMPLE.map((a,k)=>({a:t(a),b:sampleB[k],h:false,k}))});
 const okSet=g=>g&&Array.isArray(g.i)&&LNAME[g.l]&&g.i.every(i=>i&&typeof i.a==='string'&&Array.isArray(i.b)&&i.b.length&&i.b.every(b=>KEYS.includes(b)));
 function start(d){
  let v=d&&d.g?d:null;
  if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(v&&Array.isArray(v.g)&&(v.g=v.g.filter(okSet)).length){S={g:v.g,c:Math.min(Math.max(v.c|0,0),v.g.length-1)};if(T[v.lang])lang=v.lang}
+ if(v&&Array.isArray(v.g)&&(v.g=v.g.filter(okSet)).length){S={g:v.g,c:Math.min(Math.max(v.c|0,0),v.g.length-1)};
+  // the untouched sample follows the language of the page
+  S.g.forEach(g=>{if(g.s)g.i.forEach(i=>{if(SAMPLE[i.k])i.a=t(SAMPLE[i.k])})})}
  else S={g:[sample()],c:0};
  if(v){$('gname').value=v.dn||'';$('paste').value=v.dp||''}
  all();
 }
-const state=()=>({...S,lang,dn:$('gname').value,dp:$('paste').value});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}};
+const state=()=>({...S,lang:HAVE.includes(asked)?asked:lang,dn:$('gname').value,dp:$('paste').value});
+const save=()=>{if(away)return;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}};
 const cur=()=>S.g[S.c];
-const gameName=g=>g.s?t('sample'):g.n;
-const label=(k,l=cur().l)=>arrows[k]?DIR[k][lang==='de'?1:0]:NAMES[l][k]+(WORDS[l]&&WORDS[l][k]?' '+WORDS[l][k][lang==='de'?1:0]:'');
+const gameName=g=>g.s?t('Sample (made up)'):g.n;
+const label=(k,l=cur().l)=>arrows[k]?t(DIR[k]):NAMES[l][k]+(WORDS[l]&&WORDS[l][k]?' '+t(WORDS[l][k]):'');
 const combo=i=>i.b.map(k=>label(k)).join(' + ')+(i.h?' ('+t('hold')+')':'');
 
 /* ---------- drawing ---------- */
@@ -337,10 +338,7 @@ const padBtn=k=>$('pad').querySelector(`[data-k=${k}]`);
 function drawPad(){for(const k of KEYS){const b=padBtn(k);b.textContent=arrows[k]||NAMES[cur().l][k];b.setAttribute('aria-label',label(k))}}
 const clear=()=>$('pad').querySelectorAll('button').forEach(b=>b.classList.remove('ok','bad','part'));
 function texts(){
- document.documentElement.lang=lang;
- document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('lang').textContent=lang==='de'?'English':'Deutsch';
- $('paste').placeholder=lang==='de'?'Springen = A\nAusweichen = B\nSchwerer Angriff = RT\nHeilen = Steuerkreuz oben':'Jump = A\nDodge = B\nHeavy attack = RT\nHeal = D-pad up';
+ $('paste').placeholder=t('Jump = A\nDodge = B\nHeavy attack = RT\nHeal = D-pad up');
 }
 function games(){
  $('game').replaceChildren(...S.g.map((g,i)=>{const o=new Option(gameName(g),i);return o}));
@@ -349,23 +347,23 @@ function games(){
 function rows(){
  const mk=(it,ix)=>{
   const d=document.createElement('div');d.className='row';
-  const a=document.createElement('input');a.type='text';a.maxLength=60;a.value=it.a;a.id='a'+ix;a.setAttribute('aria-label',t('act'));
+  const a=document.createElement('input');a.type='text';a.maxLength=60;a.value=it.a;a.id='a'+ix;a.setAttribute('aria-label',t('Action'));
   a.oninput=()=>{it.a=a.value;own();save()};a.onchange=()=>begin();
-  const sel=n=>{const s=document.createElement('select');s.id='s'+n+ix;s.setAttribute('aria-label',t(n?'b2':'b1'));
-   if(n)s.add(new Option(t('none'),''));for(const k of KEYS)s.add(new Option(label(k),k));s.value=it.b[n]||'';
+  const sel=n=>{const s=document.createElement('select');s.id='s'+n+ix;s.setAttribute('aria-label',t(n?'Second button':'Button'));
+   if(n)s.add(new Option('—',''));for(const k of KEYS)s.add(new Option(label(k),k));s.value=it.b[n]||'';
    s.onchange=()=>{const b=[...it.b];if(s.value)b[n]=s.value;else b.length=1;it.b=[...new Set(b)];own();rows();save();begin()};return s};
   const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='h'+ix;c.checked=it.h;c.onchange=()=>{it.h=c.checked;own();save();begin()};l.append(c,t('hold'));
-  const x=document.createElement('button');x.type='button';x.className='x plain';x.textContent='✕';x.setAttribute('aria-label',t('rm')+': '+it.a);x.onclick=()=>{trash.push({g:cur(),it:cur().i.splice(ix,1)[0],at:ix});$('undo').hidden=false;own();rows();save();begin()};
+  const x=document.createElement('button');x.type='button';x.className='x plain';x.textContent='✕';x.setAttribute('aria-label',t('Remove')+': '+it.a);x.onclick=()=>{trash.push({g:cur(),it:cur().i.splice(ix,1)[0],at:ix});$('undo').hidden=false;own();rows();save();begin()};
   d.append(a,sel(0),sel(1),l,x);return d};
  $('rows').replaceChildren(...cur().i.map(mk));
 }
 // an edited sample becomes the player's own game
-function own(){const g=cur();if(g.s){g.n=t('noName');delete g.s;games()}}
+function own(){const g=cur();if(g.s){g.n=t('My game');delete g.s;games()}}
 function all(){texts();games();drawPad();rows();begin();save()}
-// language or controller changed: same round, new labels
+// controller changed: same round, new labels
 function redraw(){
  texts();games();drawPad();rows();save();
- if(look){clear();say('',t('look'),t('lookMsg'));return ui('look')}
+ if(look){clear();say('',t('Tap a button'),t('You will see what it does.'));return ui('look')}
  if(lock||!run.now){clearTimeout(timer);return next()}
  ui('train');prompt_();clear();got.clear();if(run.fix)wrong();
 }
@@ -381,7 +379,7 @@ function begin(only){
  next();
 }
 function ui(mode){ // train | look | done | empty
- $('show').hidden=mode!=='train';$('look').hidden=mode==='done'||mode==='empty';$('look').textContent=look?t('lookOff'):t('lookOn');
+ $('show').hidden=mode!=='train';$('look').hidden=mode==='done'||mode==='empty';$('look').textContent=look?t('Keep training'):t('Cheat sheet');
  $('shaky').hidden=!(mode==='done'&&run.cards.some(c=>c.miss));$('again').hidden=mode==='empty'||mode==='look';$('weak').hidden=mode!=='done'||!run.cards.some(c=>c.miss);
  $('pad').hidden=mode==='done';
 }
@@ -390,28 +388,28 @@ function next(){
  lock=false;got.clear();clear();run.fix=false;
  const done=run.cards.filter(c=>c.hit>1).length;
  $('prog').firstElementChild.style.width=(run.cards.length?100*run.cards.reduce((s,c)=>s+Math.min(c.hit,2),0)/(2*run.cards.length):0)+'%';
- if(!run.cards.length){say('',t('empty'),t('emptyMsg'));run.now=null;return ui('empty')}
+ if(!run.cards.length){say('',t('No actions yet'),t('Add some below.'));run.now=null;return ui('empty')}
  if(done===run.cards.length){
   run.now=null;const w=run.cards.filter(c=>c.miss).sort((a,b)=>b.miss-a.miss);
-  say(t('doneMsg')(run.cards.length),t('done'),w.length?t('weak'):t('clean'));
-  $('weak').replaceChildren(...w.map(c=>{const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=c.i.a+' ('+t('miss')(c.miss)+')';y.textContent=combo(c.i);l.append(x,y);return l}));
-  if(Object.keys(told).length)$('padinfo').textContent=t('startbtn');
+  say(t({one:'{n} actions refreshed.',other:'{n} actions refreshed.'},{n:run.cards.length}),t('Got it back!'),w.length?t('These were shaky:'):t('Not a single mistake.'));
+  $('weak').replaceChildren(...w.map(c=>{const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=c.i.a+' ('+t({one:'{n} mistake',other:'{n} mistakes'},{n:c.miss})+')';y.textContent=combo(c.i);l.append(x,y);return l}));
+  if(Object.keys(told).length)$('padinfo').textContent=t('Press Start on the controller to go on.');
   return ui('done');
  }
  run.now=run.q.shift();run.t=Date.now();prompt_();ui('train');
 }
-function prompt_(){const i=run.now.i;say(i.b.length>1?t('q2'):t('q'),i.a+(i.h?' ('+t('hold')+')':''),'')}
+function prompt_(){const i=run.now.i;say(i.b.length>1?t('Which two buttons?'):t('Which button?'),i.a+(i.h?' ('+t('hold')+')':''),'')}
 function wrong(k){
  const c=run.now;if(!run.fix){c.miss++;c.hit=0}
  run.fix=true;got.clear();clear();if(k)padBtn(k).classList.add('bad');
  c.i.b.forEach(b=>padBtn(b).classList.add('ok'));
- $('msg').textContent=t('no')(c.i.a,combo(c.i));
+ $('msg').textContent=t('{action} is on {buttons}. Press it now.',{action:c.i.a,buttons:combo(c.i)});
 }
 function press(k,pad){
  if(look){
   clear();padBtn(k).classList.add('ok');
   const u=cur().i.filter(i=>i.b.includes(k)).map(i=>i.a+(i.b.length>1||i.h?' ['+combo(i)+']':''));
-  say(label(k),u.join(', ')||t('free'),'');return;
+  say(label(k),u.join(', ')||t('Not used'),'');return;
  }
  if(!run||lock)return;
  if(!run.now){if(pad&&k==='start'&&run.cards.length)$('shaky').hidden?$('again').click():$('shaky').click();return}
@@ -421,26 +419,25 @@ function press(k,pad){
  if(got.size<w.length){if(!run.fix)padBtn(k).classList.add('part');return}
  lock=true;clear();w.forEach(b=>padBtn(b).classList.add('ok'));
  if(run.fix){run.q.splice(Math.min(2,run.q.length),0,c)}
- else{c.hit++;$('msg').textContent=t('ok');if(c.hit<2)run.q.push(c);else if(run.wait.length)run.q.push(run.wait.shift())}
+ else{c.hit++;$('msg').textContent=t('Right');if(c.hit<2)run.q.push(c);else if(run.wait.length)run.q.push(run.wait.shift())}
  timer=setTimeout(next,run.fix?350:450);
 }
 
 /* ---------- events ---------- */
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
 $('show').onclick=()=>{if(run.now&&!lock)wrong()};
-$('look').onclick=()=>{if(lock)return;look=!look;got.clear();clear();if(look){say('',t('look'),t('lookMsg'));ui('look')}else if(run.now){ui('train');prompt_();if(run.fix)wrong()}else next()};
+$('look').onclick=()=>{if(lock)return;look=!look;got.clear();clear();if(look){say('',t('Tap a button'),t('You will see what it does.'));ui('look')}else if(run.now){ui('train');prompt_();if(run.fix)wrong()}else next()};
 $('again').onclick=()=>begin();
 $('shaky').onclick=()=>begin(run.cards.filter(c=>c.miss).map(c=>c.i));
-$('lang').onclick=()=>{lang=lang==='de'?'en':'de';S.g.forEach(g=>{if(g.s)g.i.forEach(i=>{i.a=T[lang].S[i.k]})});$('note').textContent=$('note2').textContent='';$('check').hidden=true;more();redraw()};
 $('game').onchange=e=>{S.c=+e.target.value;$('check').hidden=true;all();more()};
 $('layout').onchange=e=>{cur().l=e.target.value;$('check').hidden=true;redraw()};
 $('gname').oninput=save;$('paste').oninput=()=>{save();more()};
 // lines that were unclear can be corrected and added to the same game
-function more(){const g=cur(),b=$('more');b.hidden=!(g.p&&$('paste').value.trim());b.textContent=t('more1')(gameName(g))}
+function more(){const g=cur(),b=$('more');b.hidden=!(g.p&&$('paste').value.trim());b.textContent=t('Add to “{name}”',{name:gameName(g)})}
 function take(into){
  const pad=into?cur().l:$('forpad').value;
- if(!pad&&!/^#? ?Thumb Recall list, /im.test($('paste').value)){$('note').textContent=t('choose');$('forpad').focus();return}
- const r=parse($('paste').value,pad||'xbox'),few=l=>l.slice(0,6).join(', ')+(l.length>6?t('more')(l.length-6):''),out=[];
+ if(!pad&&!/^#? ?Thumb Recall list, /im.test($('paste').value)){$('note').textContent=t('First choose which controller this list is for. A and X sit in different places depending on the maker.');$('forpad').focus();return}
+ const r=parse($('paste').value,pad||'xbox'),few=l=>l.slice(0,6).join(', ')+(l.length>6?t(' and {n} more',{n:l.length-6}):''),out=[];
  let fresh=r.items.map(({a,b,h})=>({a,b,h})),raws=r.items.map(i=>i.raw),left=r.bad;
  if(into){
   const g=cur(),room=60-g.i.length;
@@ -450,13 +447,13 @@ function take(into){
   if(fresh.length>room){left=left.concat(raws.slice(room));fresh=fresh.slice(0,room);raws=raws.slice(0,room);r.over=true}
   g.i.push(...fresh);
  }else if(fresh.length){
-  S.g.push({n:$('gname').value.trim()||r.name||t('noName'),l:r.layout,i:fresh});S.c=S.g.length-1;$('gname').value='';
+  S.g.push({n:$('gname').value.trim()||r.name||t('My game'),l:r.layout,i:fresh});S.c=S.g.length-1;$('gname').value='';
  }
  if(fresh.length||into){$('paste').value=left.join('\n');if(left.length)cur().p=1;else delete cur().p}
- out.unshift(fresh.length?t('got')(fresh.length):t('nothing'));
- if(r.over)out.push(t('max'));
- if(r.stick.length)out.push(t('stick')(few(r.stick)));
- if(fresh.length&&left.length)out.push(t('bad')(left.length));
+ out.unshift(fresh.length?t({one:'{n} action added.',other:'{n} actions added.'},{n:fresh.length}):t('No clear buttons found. Write one per line, for example: Jump = A'));
+ if(r.over)out.push(t('60 actions is the limit. The rest is still in the box.'));
+ if(r.stick.length)out.push(t('Left out because it is a stick or the whole D-pad: {list}. If you press the stick in, write L3 or R3.',{list:few(r.stick)}));
+ if(fresh.length&&left.length)out.push(t({one:'One part was unclear and still in the box. Change it to something like “Jump = A” and add it, or delete it. Double taps, sequences and “while” can not be trained here.',other:'{n} parts were unclear and still in the box. Change it to something like “Jump = A” and add it, or delete it. Double taps, sequences and “while” can not be trained here.'},{n:left.length}));
  $('note').textContent=out.join('\n');
  $('check').hidden=!fresh.length;
  if(fresh.length){
@@ -469,10 +466,10 @@ $('take').onclick=()=>take(false);
 $('more').onclick=()=>take(true);
 $('train').onclick=()=>{$('check').hidden=true;$('stage').scrollIntoView({block:'start'})};
 $('toown').onclick=()=>{$('gname').scrollIntoView({block:'center'});$('gname').focus({preventScroll:true})};
-$('add').onclick=()=>{if(cur().i.length>=60){$('note2').textContent=t('max');return}own();cur().i.push({a:t('newAct'),b:['south'],h:false});rows();save();begin();const f=$('a'+(cur().i.length-1));f.focus();f.select()};
+$('add').onclick=()=>{if(cur().i.length>=60){$('note2').textContent=t('60 actions is the limit. The rest is still in the box.');return}own();cur().i.push({a:t('New action'),b:['south'],h:false});rows();save();begin();const f=$('a'+(cur().i.length-1));f.focus();f.select()};
 $('copy').onclick=async()=>{
- const x='Thumb Recall list, '+LNAME[cur().l]+': '+gameName(cur())+'\n'+cur().i.map(i=>i.a.replace(/[=|\n]/g,' ')+' = '+(i.h?'hold ':'')+i.b.map(k=>arrows[k]?DIR[k][0]:cur().l==='ps'&&WORDS.ps[k]?WORDS.ps[k][0]:cur().l==='switch'&&k==='start'?'plus':cur().l==='switch'&&k==='select'?'minus':NAMES[cur().l][k]).join(' + ')).join('\n');
- try{await navigator.clipboard.writeText(x);$('note2').textContent=t('copied')}catch(e){$('paste').value=x;save();$('note2').textContent=t('nocopy')}
+ const x='Thumb Recall list, '+LNAME[cur().l]+': '+gameName(cur())+'\n'+cur().i.map(i=>i.a.replace(/[=|\n]/g,' ')+' = '+(i.h?'hold ':'')+i.b.map(k=>arrows[k]?DIR[k]:cur().l==='ps'&&WORDS.ps[k]?WORDS.ps[k]:cur().l==='switch'&&k==='start'?'plus':cur().l==='switch'&&k==='select'?'minus':NAMES[cur().l][k]).join(' + ')).join('\n');
+ try{await navigator.clipboard.writeText(x);$('note2').textContent=t('Copied. Anyone who pastes this text above has your list.')}catch(e){$('paste').value=x;save();$('note2').textContent=t('Copying failed. Select the text in the box above.')}
 };
 $('del').onclick=()=>{const e={g:cur(),at:S.c};trash.push(e);S.g.splice(S.c,1);if(!S.g.length){e.auto=sample();S.g=[e.auto]}S.c=Math.min(S.c,S.g.length-1);$('undo').hidden=false;$('check').hidden=true;all();more()};
 $('undo').onclick=()=>{
@@ -484,18 +481,18 @@ $('undo').onclick=()=>{
 
 $('fbcopy').onclick=async()=>{
  const a=['fb1','fb2','fb3'].map(i=>$(i).value.trim());
- if(!a.some(Boolean)){$('note3').textContent=t('fbempty');return}
- const x='Thumb Recall 1.2 ('+LNAME[cur().l]+', '+lang+')\n'+['f1','f2','f3'].map((k,i)=>t(k)+' '+(a[i]||'-')).join('\n');
- try{await navigator.clipboard.writeText(x);$('note3').textContent=t('fbok')}catch(e){$('note3').textContent=t('fbno')+'\n'+x}
+ if(!a.some(Boolean)){$('note3').textContent=t('Please write something in at least one field first.');return}
+ const x='Thumb Recall 1.2 ('+LNAME[cur().l]+', '+lang+')\n'+['Did it help you?','What is missing?','What is broken?'].map((k,i)=>t(k)+' '+(a[i]||'-')).join('\n');
+ try{await navigator.clipboard.writeText(x);$('note3').textContent=t('Copied. Now paste it where you read about this page.')}catch(e){$('note3').textContent=t('Copying failed. Select this text:')+'\n'+x}
 };
 
 /* ---------- real controller ---------- */
 
 function poll(){
- let list=[];try{list=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){$('padinfo').textContent=t('blocked');return}
+ let list=[];try{list=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){$('padinfo').textContent=t('This page may not read controllers here. Tap the buttons instead.');return}
  for(const p of list){
   if(!p||!p.connected)continue;
-  if(!told[p.index]){told[p.index]=1;$('padinfo').textContent=t(p.mapping==='standard'?'pads':'odd');was[p.index]=p.buttons.slice(0,16).map(b=>b.pressed||b.value>.5)} // the press that wakes a controller is no answer
+  if(!told[p.index]){told[p.index]=1;$('padinfo').textContent=t(p.mapping==='standard'?'Controller found.':'Your controller reports an unusual layout. Tapping the buttons is safer.');was[p.index]=p.buttons.slice(0,16).map(b=>b.pressed||b.value>.5)} // the press that wakes a controller is no answer
   if(p.mapping!=='standard')continue;
   const old=was[p.index]||[],nowB=p.buttons.slice(0,16).map(b=>b.pressed||b.value>.5);
   nowB.forEach((d,i)=>{if(d&&!old[i])press(KEYS[i],true)});
@@ -507,11 +504,15 @@ function poll(){
 }
 addEventListener('gamepaddisconnected',e=>{delete was[e.gamepad.index];delete told[e.gamepad.index]});
 requestAnimationFrame(poll);
+// an explicit ?lang=en, so the remembered language does not send the player back
+for(const ev of['pointerdown','click','keydown'])document.addEventListener(ev,e=>{const a=e.target.closest?.('#langs a[lang=en]');if(a)a.search='?lang=en'});
 window.thumbRecall={parse,state,now:()=>run&&run.now&&run.now.i};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>state());
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 more();
+};
+window.Sprache?Sprache.start(main):main();
 }
 </script>
 <!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Thumb%20Recall%3A%20">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->
