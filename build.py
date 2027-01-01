@@ -30,7 +30,7 @@ pathlib.Path("index.html").write_text(f'''<!DOCTYPE html><html lang="en"><head><
 def entry(x):
     langs=sorted(f.stem for f in pathlib.Path(x or ".","lang").glob("*.js")) if x else []
     if not langs: return f"<url><loc>{base}{x}</loc></url>"
-    urls={"en":base+x,**{l:f"{base}{x}?lang={l}" for l in langs},"x-default":base+x}
+    urls={"en":base+x,**{{"pt":"pt-BR"}.get(l,l):f"{base}{x}?lang={l}" for l in langs},"x-default":base+x}
     alt="".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l,u in urls.items())
     return "".join(f"<url><loc>{u}</loc>{alt}</url>" for l,u in urls.items() if l!="x-default")
 pathlib.Path("sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+"".join(entry(x) for x in ["",*[d+"/" for d in tools],guide])+"</urlset>")

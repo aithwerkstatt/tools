@@ -1,6 +1,6 @@
 // Languages for the AITH tools: one page, ?lang=xx, one text file per language. Nothing is stored or sent.
 (()=>{
-const LANGS={en:'English',de:'Deutsch',nl:'Nederlands',fr:'Français',es:'Español',it:'Italiano',pl:'Polski'};
+const LANGS={en:'English',de:'Deutsch',nl:'Nederlands',fr:'Français',es:'Español',it:'Italiano',pl:'Polski',pt:'Português (BR)',ja:'日本語'};
 const q=(new URLSearchParams(location.search).get('lang')||'').toLowerCase().split('-')[0];
 let lang=Object.hasOwn(LANGS,q)?q:'en';
 const miss=new Set(), norm=s=>s.replace(/\s+/g,' ').trim();
@@ -12,7 +12,7 @@ const t=(s,v)=>{
   if(typeof r==='object')r=r[new Intl.PluralRules(lang).select(v.n)]??r.other??r.many;
   return v?r.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):r;
 };
-const BLOCK='h1,h2,h3,p,li,label,button,legend,summary';
+const BLOCK='h1,h2,h3,p,li,label,button,legend,summary,option';
 const ATTR=['aria-label','placeholder'];
 const blocks=()=>[...document.body.querySelectorAll(BLOCK)].filter(e=>!e.parentElement.closest(BLOCK)&&/\p{L}/u.test(e.textContent));
 const apply=()=>{
@@ -27,9 +27,10 @@ const canonical=()=>{const x=document.querySelector('link[hreflang=x-default]');
   const c=document.createElement('link');c.rel='canonical';c.href=x.href+(lang==='en'?'':'?lang='+lang);document.head.append(c)};
 const switcher=()=>{
   const h=document.querySelector('h1');if(!h||location.protocol==='file:')return;
-  const n=document.createElement('nav');n.id='langs';n.setAttribute('aria-label',{de:'Sprache',nl:'Taal',fr:'Langue',es:'Idioma',it:'Lingua',pl:'Język'}[lang]||'Language');
+  const n=document.createElement('nav');n.id='langs';n.setAttribute('aria-label',{de:'Sprache',nl:'Taal',fr:'Langue',es:'Idioma',it:'Lingua',pl:'Język',pt:'Idioma',ja:'言語'}[lang]||'Language');
   n.style.cssText='display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 14px;font:14px/1.9 system-ui,sans-serif';
-  n.innerHTML=Object.entries(LANGS).map(([k,v])=>k===lang?`<b aria-current="true">${v}</b>`:`<a style="color:inherit" lang="${k}" hreflang="${k}" href="${k==='en'?location.pathname:'?lang='+k}">${v}</a>`).join('');
+  const here=[...document.querySelectorAll('link[rel=alternate][hreflang]')].map(x=>x.hreflang.split('-')[0]);
+  n.innerHTML=Object.entries(LANGS).filter(([k])=>here.includes(k)).map(([k,v])=>k===lang?`<b aria-current="true">${v}</b>`:`<a style="color:inherit" lang="${k}" hreflang="${k}" href="${k==='en'?location.pathname:'?lang='+k}">${v}</a>`).join('');
   h.before(n);
 };
 // links between our own pages keep the language
