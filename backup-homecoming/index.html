@@ -1,7 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Would your Home Assistant backup restore? Two-minute check | Backup Homecoming</title>
-<link rel="canonical" href="https://aithwerkstatt.github.io/tools/backup-homecoming/">
 <meta name="description" content="Free Home Assistant backup restore check. Answer ten questions and see what comes back on a new machine, what is lost and what to fix today. Nothing is sent.">
+<link rel="alternate" hreflang="en" href="https://aithwerkstatt.github.io/tools/backup-homecoming/">
+<link rel="alternate" hreflang="de" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=de">
+<link rel="alternate" hreflang="nl" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=nl">
+<link rel="alternate" hreflang="fr" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=fr">
+<link rel="alternate" hreflang="es" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=es">
+<link rel="alternate" hreflang="it" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=it">
+<link rel="alternate" hreflang="pl" href="https://aithwerkstatt.github.io/tools/backup-homecoming/?lang=pl">
+<link rel="alternate" hreflang="x-default" href="https://aithwerkstatt.github.io/tools/backup-homecoming/">
 <meta name="claude:search" content="A two-minute check for Home Assistant users: would my backup really bring my house back if the machine died tonight? You tap answers to ten questions and a drawn brick house shows which parts return, which need work and which are gone, with a to-do list, restore steps and links to real forum cases. Yellow page with a brick house. Also known as a backup restore checklist or disaster recovery check.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -20,7 +27,7 @@ p{margin:10px 0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
 .roof{height:104px;background:light-dark(#3a2018,#2a1610);clip-path:polygon(50% 0,100% 100%,0 100%);color:#fbeee2;display:flex;align-items:end;justify-content:center;text-align:center;padding-bottom:10px;font-size:14px;line-height:1.25}
 .wall{background:var(--brick);margin:0 5%;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .w{border:3px solid #fbeee2;min-height:84px;padding:7px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;background:#d99a83;color:#2b1710}
-.w b{font-weight:600}.w span{font-size:13px}
+.w{hyphens:auto;overflow-wrap:break-word}.w b{font-weight:600}.w span{font-size:13px}
 .w.ok{background:#fff3b8}.w.work{background:repeating-linear-gradient(135deg,#fff3b8 0 9px,#f0d27c 9px 18px)}.w.gone{background:#2b1710;color:#fbeee2}
 .w.door{grid-column:2;border-bottom:0;margin-bottom:-14px;min-height:96px}
 .ground{height:10px;background:light-dark(#3a2018,#120b08)}
@@ -111,8 +118,11 @@ textarea{width:100%;min-height:64px;font:inherit;padding:10px;border:1px solid v
 <label for="f3">What is wrong or broken?</label><textarea id="f3"></textarea>
 <button type="button" id="fcopy">Copy my answer</button> <span class="small" id="fok" role="status"></span></div>
 </div></section>
+<script src="../sprache.js"></script>
 <script>
 {
+const main=()=>{
+const t=window.Sprache?Sprache.t:(s,v)=>{const r=typeof s==='object'?s[v.n===1?'one':'other']:s;return v?r.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):r};
 const $=i=>document.getElementById(i),D='https://www.home-assistant.io/common-tasks/general/backups/',K='https://www.home-assistant.io/more-info/backup-emergency-kit/',C='https://community.home-assistant.io/t/',B='Settings, System, Backups';
 const U=['unk','I don’t know'];
 const Q=[
@@ -152,40 +162,40 @@ const NOAPP=['unk','Two of your answers do not fit together','You said Docker, b
 const NODB=['unk','Two of your answers do not fit together','You use no apps, but your history is in a database app.','Look under Settings, Apps for the database. If it is there, check that your backup lists it. If not, it runs somewhere else and is not in the backup.',[[D+'#what-isnt-in-a-backup','What isn’t in a backup']]];
 const ZAPP=['unk','Zigbee depends on which app is missing','With ZHA the radio is enough. With Zigbee2MQTT the device list is in that app, and you said apps may be missing from the backup.','Open your newest backup and check that Zigbee2MQTT is in the list of apps.',[[D+'#symptom-not-all-apps-could-be-included-in-automatic-backup','Failed apps']]];
 const item=k=>{const v=a[k];if(!v)return null;if(a.type==='con'&&k==='apps'&&(v==='all'||v==='part'))return NOAPP;if(a.type!=='con'){if(k==='hist'&&v==='app'&&a.apps==='na')return NODB;if(k==='zig'&&v==='same'&&['part','unk'].includes(a.apps))return ZAPP}if(k==='key'&&v==='off'&&['cloud','cold'].includes(a.copy))return CK;if(a.type==='con'){if(k==='apps')return null;if(X[k]?.[v])return X[k][v]}return R[k][v]||null};
-$('form').innerHTML=Q.map(([k,t,h,o])=>`<fieldset id="q-${k}"><legend class="q">${t}${h?`<small>${h}</small>`:''}</legend><div class="opts">${o.map(([v,l])=>`<label for="${k}-${v}"><input type="radio" name="${k}" id="${k}-${v}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`).join('');
-const verdict=()=>{const[v,s]=judge();return[v,s+(['old','cold'].includes(a.copy)&&!dead()&&!/^Nobody|^Too/.test(v)?' Your copy may be old, check its date first.':'')]};
+$('form').innerHTML=Q.map(([k,q,h,o])=>`<fieldset id="q-${k}"><legend class="q">${t(q)}${h?`<small>${t(h)}</small>`:''}</legend><div class="opts">${o.map(([v,l])=>`<label for="${k}-${v}"><input type="radio" name="${k}" id="${k}-${v}" value="${v}"><span>${t(l)}</span></label>`).join('')}</div></fieldset>`).join('');
+const verdict=()=>{const[v,s,early]=judge();return[v,s+(['old','cold'].includes(a.copy)&&!dead()&&!early?' '+t('Your copy may be old, check its date first.'):'')]};
 const judge=()=>{
   const n=Q.filter(q=>a[q[0]]).length,s=Q.map(q=>item(q[0])?.[0]).filter(Boolean),c=x=>s.filter(y=>y===x).length,need=['copy','key'];
-  if(!n)return['Tap your answers and the windows light up.',''];
-  const left=n<10?` ${10-n} of 10 questions still open.`:'';
-  if(c('stop'))return['As things stand: no.',(['none','here'].includes(a.copy)?'No usable copy would survive.':'Nobody could open the backup.')+' You can fix this today.'+left];
-  if(need.some(k=>a[k]&&item(k)?.[0]==='unk'))return['Nobody can say yet.','The copy and the key decide everything. Clear those up first.'+left];
-  if(n<10)return[`Too early to say, ${10-n} question${n===9?'':'s'} open.`,need.some(k=>!a[k])?'The copy and the key decide everything, answer those two first.':a.login==='no'?'The backup would open, but you could be locked out afterwards. Sort out the password first.':c('gone')+c('unk')+c('work')?`Nothing blocks a restore so far, but ${c('gone')+c('unk')+c('work')} thing${c('gone')+c('unk')+c('work')===1?'':'s'} need attention.`.replace('1 thing need','1 thing needs'):'Nothing blocks a restore so far.'];
-  if(a.login==='no')return['Only if you can log in.','The backup would open, but the restored system asks for a user name and password you do not have ready.'];
-  if(c('unk')||c('gone'))return['Partly.',`${c('gone')} lost, ${c('unk')} unclear, ${c('work')} need${c('work')===1?'s':''} work.`];
-  const w=c('work')-(a.test==='yes'?0:1),nt=a.test==='yes'?'':a.test==='old'?' And your last test is old.':' And no test restore has proven it.';
-  if(w)return['Mostly, with some work.',`${w} thing${w>1?'s':''} would need your hands.`+nt];
-  return a.test==='yes'?['Very likely, yes.',(a.key==='off'?'':'Provided your saved key is the one shown in Home Assistant today. ')+'Test again after bigger changes.']:['Probably, but not proven.','Nothing you said speaks against it.'+nt];
+  if(!n)return[t('Tap your answers and the windows light up.'),'',true];
+  const left=n<10?' '+t('{n} of 10 questions still open.',{n:10-n}):'';
+  if(c('stop'))return[t('As things stand: no.'),t(['none','here'].includes(a.copy)?'No usable copy would survive.':'Nobody could open the backup.')+' '+t('You can fix this today.')+left];
+  if(need.some(k=>a[k]&&item(k)?.[0]==='unk'))return[t('Nobody can say yet.'),t('The copy and the key decide everything. Clear those up first.')+left,true];
+  if(n<10){const m=c('gone')+c('unk')+c('work');return[t({one:'Too early to say, {n} question open.',other:'Too early to say, {n} questions open.'},{n:10-n}),need.some(k=>!a[k])?t('The copy and the key decide everything, answer those two first.'):a.login==='no'?t('The backup would open, but you could be locked out afterwards. Sort out the password first.'):m?t({one:'Nothing blocks a restore so far, but {n} thing needs attention.',other:'Nothing blocks a restore so far, but {n} things need attention.'},{n:m}):t('Nothing blocks a restore so far.'),true]}
+  if(a.login==='no')return[t('Only if you can log in.'),t('The backup would open, but the restored system asks for a user name and password you do not have ready.')];
+  if(c('unk')||c('gone'))return[t('Partly.'),t('Lost: {gone}. Unclear: {unk}. Needs work: {work}.',{gone:c('gone'),unk:c('unk'),work:c('work')})];
+  const w=c('work')-(a.test==='yes'?0:1),nt=a.test==='yes'?'':' '+t(a.test==='old'?'And your last test is old.':'And no test restore has proven it.');
+  if(w)return[t('Mostly, with some work.'),t({one:'{n} thing would need your hands.',other:'{n} things would need your hands.'},{n:w})+nt];
+  return a.test==='yes'?[t('Very likely, yes.'),(a.key==='off'?'':t('Provided your saved key is the one shown in Home Assistant today.')+' ')+t('Test again after bigger changes.')]:[t('Probably, but not proven.'),t('Nothing you said speaks against it.')+nt];
 };
 const dead=()=>['copy','key'].some(k=>item(k)?.[0]==='stop');
 const rows=()=>{const o=['stop','gone','unk','work','ok'];return Q.filter(q=>!(dead()&&item(q[0])?.[0]==='ok'&&!['copy','key','login'].includes(q[0]))).map(q=>[q[0],item(q[0])]).filter(x=>x[1]).map(([k,x])=>[o.indexOf(x[0])+(['copy','key','login'].includes(k)?x[0]==='unk'?-1.5:x[0]==='work'?-2.3:0:0),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
-const firstOf=f=>f[1]+'. '+f[3].replace(/^Today: /,'').replace(/^./,m=>m.toUpperCase());
+const firstOf=f=>{let x=t(f[3]);if(f[3].startsWith('Today: '))x=x.replace(/^[^:]+:\s*/,'');return t(f[1])+'. '+x.replace(/^./,m=>m.toUpperCase())};
 function draw(){
   const cp=stateOf('copy'),ky=stateOf('key'),off=dead();
   const win=([k,l])=>{let s=stateOf(k);if(off&&s!=='na'){s='gone'}else if((s==='ok'||s==='work')&&['copy','key'].some(q=>item(q)?.[0]==='unk'))s='unk';
-    return`<div class="w ${s==='na'?'':s}"><b>${l}</b><span>${s==='gone'&&off?'out of reach':S[s]}</span></div>`};
-  $('house').innerHTML=`<div class="roof"><span><b>Copy elsewhere</b><br>${cp==='ok'?'yes':cp==='gone'?'no':cp==='work'?'old':S[cp]}</span></div><div class="wall">${W.map(win).join('')}<div class="w door ${ky}"><b>The key</b><span>${ky==='ok'?(a.key==='off'?'not needed':'saved'):ky==='gone'?'lost':S[ky]}</span></div></div><div class="ground"></div>`;
+    return`<div class="w ${s==='na'?'':s}"><b>${t(l)}</b><span>${t(s==='gone'&&off?'out of reach':S[s])}</span></div>`};
+  $('house').innerHTML=`<div class="roof"><span><b>${t('Copy elsewhere')}</b><br>${t(cp==='ok'?'yes':cp==='gone'?'no':cp==='work'?'old':S[cp])}</span></div><div class="wall">${W.map(win).join('')}<div class="w door ${ky}"><b>${t('The key')}</b><span>${t(ky==='ok'?(a.key==='off'?'not needed':'saved'):ky==='gone'?'lost':S[ky])}</span></div></div><div class="ground"></div>`;
   const[v,s]=verdict();$('verdict').textContent=v;$('sub').textContent=s;$('v2').textContent=v;$('s2').textContent=s;
-  const r=rows();$('none').hidden=r.length>0;$('res').hidden=!r.length;const f=a.copy&&a.key||dead()?r.find(x=>x[0]!=='ok'):a.copy&&item('copy')[0]!=='ok'?item('copy'):null;$('first').innerHTML=f?`<b>First thing today:</b> ${firstOf(f)}`:Object.keys(a).length===10?'<b>Today:</b> nothing urgent.':'';$('cp').hidden=!r.length;
-  $('list').innerHTML=r.map(([st,t,why,todo,l])=>`<li><span class="tag ${st==='stop'||st==='gone'?'gone':''}">${T[st]}</span><div><h3>${t}</h3>${why?`<p>${why}</p>`:''}${todo?`<p>${st==='ok'?'':'<b>Do this:</b> '}${todo}</p>`:''}${l?`<p class="small">${l.map(([u,n])=>`<a href="${u}">${n}</a>`).join(' · ')}</p>`:''}</div></li>`).join('');
+  const r=rows();$('none').hidden=r.length>0;$('res').hidden=!r.length;const f=a.copy&&a.key||dead()?r.find(x=>x[0]!=='ok'):a.copy&&item('copy')[0]!=='ok'?item('copy'):null;$('first').innerHTML=f?`<b>${t('First thing today:')}</b> ${firstOf(f)}`:Object.keys(a).length===10?`<b>${t('Today:')}</b> ${t('nothing urgent.')}`:'';$('cp').hidden=!r.length;
+  $('list').innerHTML=r.map(([st,h,why,todo,l])=>`<li><span class="tag ${st==='stop'||st==='gone'?'gone':''}">${t(T[st])}</span><div><h3>${t(h)}</h3>${why?`<p>${t(why)}</p>`:''}${todo?`<p>${st==='ok'?'':`<b>${t('Do this:')}</b> `}${t(todo)}</p>`:''}${l?`<p class="small">${l.map(([u,n])=>`<a href="${u}">${t(n)}</a>`).join(' · ')}</p>`:''}</div></li>`).join('');
 }
 $('form').addEventListener('change',e=>{a[e.target.name]=e.target.value;draw();$('cok').textContent=''});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('reset').onclick=()=>{a={};$('form').reset();draw();$('check').scrollIntoView()};
-const copy=async(t,o)=>{try{await navigator.clipboard.writeText(t);o.textContent='Copied.'}catch{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();o.textContent=ok?'Copied.':'Copying is blocked here. Please select the text by hand.'}};
-$('copy').onclick=()=>{const[v,s]=verdict();copy(`Backup Homecoming, version 2\n${v} ${s}\n${$('first').textContent}\n`+rows().map(([st,t,,d,l])=>`[${T[st]}] ${t}${d?'\n  '+d:''}${(l||[]).filter(x=>x[0][0]!=='#').map(x=>'\n  '+x[0]).join('')}`).join('\n')+'\n\nThis only goes by my answers. The page never saw the backup file, the key or the system. Only a test restore proves it.',$('cok'))};
-$('fcopy').onclick=()=>copy(`Backup Homecoming, version 2\nDid it help? ${$('f1').value||'-'}\nWhat is missing? ${$('f2').value||'-'}\nWhat is wrong or broken? ${$('f3').value||'-'}`,$('fok'));
-$('cases').innerHTML=[
+const copy=async(text,o)=>{try{await navigator.clipboard.writeText(text);o.textContent=t('Copied.')}catch{const x=document.createElement('textarea');x.value=text;document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();o.textContent=t(ok?'Copied.':'Copying is blocked here. Please select the text by hand.')}};
+$('copy').onclick=()=>{const[v,s]=verdict();copy(`Backup Homecoming, version 2\n${v} ${s}\n${$('first').textContent}\n`+rows().map(([st,h,,d,l])=>`[${t(T[st])}] ${t(h)}${d?'\n  '+t(d):''}${(l||[]).filter(x=>x[0][0]!=='#').map(x=>'\n  '+x[0]).join('')}`).join('\n')+'\n\n'+t('This only goes by my answers. The page never saw the backup file, the key or the system. Only a test restore proves it.'),$('cok'))};
+$('fcopy').onclick=()=>copy(`Backup Homecoming, version 2\n${t('Did it help?')} ${$('f1').value||'-'}\n${t('What is missing?')} ${$('f2').value||'-'}\n${t('What is wrong or broken?')} ${$('f3').value||'-'}`,$('fok'));
+const CASES=[
 [9,'The restore did not start or threw them back to the start page',[
 ['failed-to-start-restore-unknown-error/852271','February 2025, seven people','Never found. It happened with locked and unlocked backups and with several versions.','Three restored through a temporary user and the settings page. A fourth got it to start that way, without saying how it ended. Three reported no success.'],
 ['restoring-new-backup-is-impossible/894336','May 2025, two people','Not found for the first. The second had packed the backup file by hand, and it was not recognised.','Neither reported success. The first still had no luck three months later.']]],
@@ -206,13 +216,17 @@ $('cases').innerHTML=[
 ['auwch-full-backup-restore-but-lost-my-influxdb-grafana-data/701079','March 2024','Not found. Old and new system had used the same InfluxDB at once, the person suspected that.','Two days of data stayed missing, nobody answered.']]],
 [1,'Zigbee devices vanished on a new stick',[
 ['zbt-2-migration-repurposing-skyconnect-for-thread-matter-a-field-report-with-the-gotchas-that-cost-me-hours/1017132','July 2026','Not a restore, but the same step. The new stick has its own address, so Zigbee2MQTT treated the network as new and emptied its device list.','More than 37 devices came back from the second file that Zigbee2MQTT keeps, without pairing again.']]]
-].map(([n,t,l])=>`<div class="case"><strong>${n}</strong><div><h3>${t}</h3><ul class="thr">${l.map(([u,x,c,o])=>`<li><a href="${C+u}">${x}</a><br><b>Cause:</b> ${c}<br><b>Outcome:</b> ${o}</li>`).join('')}</ul></div></div>`).join('')+'<p class="small">One person had two of these problems, so the numbers add up to 23. Cause and outcome are what the threads said when we read them on 31 December 2026, some of them as copies from October 2026. Later answers may be missing.</p>';
+];
+const FOOT='One person had two of these problems, so the numbers add up to 23. Cause and outcome are what the threads said when we read them on 31 December 2026, some of them as copies from October 2026. Later answers may be missing.';
+$('cases').innerHTML=CASES.map(([n,h,l])=>`<div class="case"><strong>${n}</strong><div><h3>${t(h)}</h3><ul class="thr">${l.map(([u,x,c,o])=>`<li><a href="${C+u}">${t(x)}</a><br><b>${t('Cause:')}</b> ${t(c)}<br><b>${t('Outcome:')}</b> ${t(o)}</li>`).join('')}</ul></div></div>`).join('')+`<p class="small">${t(FOOT)}</p>`;
 draw();
 const ext=()=>document.querySelectorAll('a[href^=http]').forEach(x=>{x.target='_blank';x.rel='noopener'});
 ext();new MutationObserver(ext).observe($('list'),{childList:true});
 const hot=window.claude?.hot,F=['f1','f2','f3'];
 hot?.snapshot?.(()=>({a,f:F.map(i=>$(i).value)}));
 hot?.ready?.(d=>{for(const[k,v]of Object.entries(d?.a||{})){const e=$(k+'-'+v);if(e){e.checked=true;a[k]=v}}F.forEach((i,n)=>{if(d?.f?.[n])$(i).value=d.f[n]});draw()});
+};
+window.Sprache?Sprache.start(main):main();
 }
 </script>
 <!--fb--><p style="max-width:1080px;margin:0 auto;padding:16px max(5vw,16px) 32px;font:16px/1.5 system-ui,sans-serif">Something missing or broken? <a style="color:inherit" href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20Homecoming%3A%20">Tell AITH on GitHub</a>. Needs a free GitHub account, and your message is public.</p><!--/fb-->

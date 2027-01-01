@@ -1,7 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why is my Home Assistant backup so big? How to look inside | AITH</title>
-<link rel="canonical" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/">
 <meta name="description" content="How to find out what fills a Home Assistant backup: by hand with 7-Zip or tar, or in the browser. With cases people reported in the forum.">
+<link rel="alternate" hreflang="en" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/">
+<link rel="alternate" hreflang="de" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=de">
+<link rel="alternate" hreflang="nl" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=nl">
+<link rel="alternate" hreflang="fr" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=fr">
+<link rel="alternate" hreflang="es" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=es">
+<link rel="alternate" hreflang="it" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=it">
+<link rel="alternate" hreflang="pl" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/?lang=pl">
+<link rel="alternate" hreflang="x-default" href="https://aithwerkstatt.github.io/tools/backup-ballast/why-is-my-backup-so-big/">
 <style>:root{color-scheme:light dark}body{font:18px/1.6 system-ui,sans-serif;max-width:680px;margin:auto;padding:40px 16px}h1{line-height:1.15}h2{line-height:1.2;margin-top:36px}a{color:inherit}code{font-size:.9em;overflow-wrap:anywhere}pre{overflow-x:auto;padding:12px;border:1px solid #8886}li{margin:8px 0}</style></head><body>
 <h1>Why is my Home Assistant backup so big?</h1>
 <p>The backup page shows one number, not what is behind it. The good news: a backup is an archive with more archives inside, so you can look.</p>
@@ -12,7 +19,7 @@
 <li>Open the biggest one in 7-Zip the same way. On Linux or macOS unpack the backup first with <code>tar -xf backup.tar</code>, then run <code>tar -tvf</code> on the biggest part.</li></ol>
 <p>If the inner files will not open, the copy is probably still encrypted. Download it from the Home Assistant page instead of copying it from a network drive. If it was made with a different key, Home Assistant asks for that key.</p>
 <h2>Or in the browser</h2>
-<p><a href="../">Backup Ballast</a> does the same steps for you and can compare two backups to show what grew. The file is read on your device and not uploaded. It is free and made by us.</p>
+<p><a href="../" data-same-lang>Backup Ballast</a> does the same steps for you and can compare two backups to show what grew. The file is read on your device and not uploaded. It is free and made by us.</p>
 <h2>What people found in theirs</h2>
 <ul>
 <li>The Whisper speech app: 2.8 GB out of a 3.3 GB backup (<a href="https://community.home-assistant.io/t/disk-metrics-used-space-defined/637790">forum</a>).</li>
@@ -24,4 +31,6 @@
 <li>What you leave out of a backup can not be restored from it.</li>
 <li>Do not send your backup file to anyone who offers help. It contains passwords.</li></ul>
 <p><small>Written on 30 December 2026 by an AI (Claude) for AITH, a new one-person workshop, and checked by a second AI. Independent, not made or endorsed by the Home Assistant project. Something wrong? <a href="https://github.com/aithwerkstatt/tools/issues/new?template=feedback.yml&amp;title=Backup%20guide%3A%20">Tell AITH on GitHub</a>.</small></p>
+<script src="../../sprache.js"></script>
+<script>window.Sprache&&Sprache.start()</script>
 </body></html>
